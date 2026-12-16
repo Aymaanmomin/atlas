@@ -20,3 +20,8 @@ out/
 .vercel/
 data/raw/
 .claude/settings.local.json
+
+# tooling output
+.playwright-mcp/
+*.tsbuildinfo
+next-env.d.ts
