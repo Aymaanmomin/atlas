@@ -8,6 +8,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from urllib.parse import urlencode
 
 from bs4 import BeautifulSoup, Tag
 
@@ -40,7 +41,7 @@ class Constituent:
 
 
 def revision_url(revid: int) -> str:
-    return f"https://en.wikipedia.org/w/index.php?title={PAGE}&oldid={revid}"
+    return "https://en.wikipedia.org/w/index.php?" + urlencode({"title": PAGE, "oldid": revid})
 
 
 def fetch(client: PoliteClient) -> tuple[FetchedDocument, list[Constituent]]:

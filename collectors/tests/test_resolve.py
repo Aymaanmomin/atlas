@@ -65,6 +65,18 @@ def test_recorded_constituents_against_sample(
     assert res.companies[320193].sec_name == "Apple Inc."
 
 
+def test_every_recorded_constituent_maps(
+    constituents: list[Constituent], tickers: list[SecTicker]
+) -> None:
+    """Recorded Wikipedia revision vs recorded SEC file (2026-12-16): all 503 agree."""
+    res = resolve(constituents, tickers)
+    assert res.unmapped == [] and res.conflicts == []
+    assert len(res.securities) == 503 and len(res.companies) == 500
+    assert res.method_counts == {Method.AGREE.value: 503}
+    # Preferred-share tickers in SEC's file (BAC-PB...) must not displace common stock.
+    assert res.companies[70858].primary_ticker == "BAC"
+
+
 def test_conflict_uses_sec_and_is_reported() -> None:
     res = resolve([con("AAA", cik=999)], [SecTicker(111, "AAA", "AAA CORP")])
     assert res.securities[0].cik == 111

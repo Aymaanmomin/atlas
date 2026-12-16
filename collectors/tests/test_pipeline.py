@@ -69,8 +69,10 @@ def test_too_many_unmapped_aborts_before_writing(
     sec_bytes: bytes,
 ) -> None:
     wiki, sec = make_docs(wiki_html, wiki_revid, sec_bytes)
+    dropped = {c.cik for c in constituents[:11]}  # SEC file missing 11 issuers -> 11+ unmapped
+    partial = [t for t in tickers if t.cik not in dropped]
     with pytest.raises(SanityCheckError, match="unmapped"):
-        load_universe(session, wiki, constituents, sec, tickers)  # sample SEC file lacks ~490
+        load_universe(session, wiki, constituents, sec, partial)
     assert session.scalar(select(func.count()).select_from(Company)) == 0
 
 

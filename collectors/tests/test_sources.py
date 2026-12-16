@@ -1,6 +1,7 @@
 import json
 from collections import Counter
 from datetime import date
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -51,13 +52,15 @@ def test_parse_api_response(wiki_html: str) -> None:
         wikipedia_sp500.parse_api_response(b'{"error": {"code": "missingtitle"}}')
 
 
-def test_revision_url_is_a_permalink() -> None:
-    assert wikipedia_sp500.revision_url(7).endswith("&oldid=7")
+def test_revision_url_is_a_valid_permalink() -> None:
+    url = wikipedia_sp500.revision_url(7)
+    assert url == "https://en.wikipedia.org/w/index.php?title=List_of_S%26P_500_companies&oldid=7"
+    assert parse_qs(urlsplit(url).query) == {"title": ["List_of_S&P_500_companies"], "oldid": ["7"]}
 
 
 def test_sec_tickers_keep_file_order(tickers: list[sec_tickers.SecTicker]) -> None:
-    assert [t.ticker for t in tickers[:3]] == ["NVDA", "AAPL", "MSFT"]
-    assert tickers[1] == sec_tickers.SecTicker(cik=320193, ticker="AAPL", title="Apple Inc.")
+    assert [t.ticker for t in tickers[:3]] == ["AAPL", "GOOGL", "MSFT"]
+    assert tickers[0] == sec_tickers.SecTicker(cik=320193, ticker="AAPL", title="Apple Inc.")
 
 
 def test_sec_tickers_bad_shape() -> None:

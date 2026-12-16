@@ -63,7 +63,7 @@ def constituents(wiki_html: str) -> list[wikipedia_sp500.Constituent]:
 
 @pytest.fixture(scope="session")
 def sec_bytes() -> bytes:
-    return (FIXTURES / "sec_company_tickers_sample.json").read_bytes()
+    return (FIXTURES / "sec_company_tickers_sp500.json").read_bytes()
 
 
 @pytest.fixture(scope="session")
