@@ -1,0 +1,50 @@
+name: Collect universe
+
+# Weekly refresh of S&P 500 constituents and their SEC CIKs (index changes are announced days
+# ahead and happen a few times a quarter). Monday 05:00 UTC, before the nightly prices run.
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-universe
+  cancel-in-progress: false
+
+jobs:
+  universe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          missing=""
+          for v in DATABASE_URL SEC_USER_AGENT; do [ -n "${!v}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "::warning::Skipping: repository secrets not set:$missing (see docs/DEPLOY.md)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v6
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+        if: steps.secrets.outputs.ready == 'true'
+      - name: Apply database migrations
+        if: steps.secrets.outputs.ready == 'true'
+        working-directory: apps/api
+        run: uv sync --locked && uv run alembic upgrade head
+      - name: Collect universe
+        if: steps.secrets.outputs.ready == 'true'
+        run: uv run python -m collectors.universe

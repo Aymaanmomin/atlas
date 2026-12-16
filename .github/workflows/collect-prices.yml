@@ -1,0 +1,56 @@
+name: Collect prices
+
+# Nightly end-of-day bars for S&P 500 securities from Massive (free plan: 5 req/min, bars published
+# after midnight ET). 06:30 UTC = 01:30 EST / 02:30 EDT, Tuesday-Saturday, i.e. after each
+# Monday-Friday session.
+on:
+  schedule:
+    - cron: "30 6 * * 2-6"
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Backfill ~2 years (about 2 hours; resumable)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-prices
+  cancel-in-progress: false
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          missing=""
+          for v in DATABASE_URL MASSIVE_API_KEY; do [ -n "${!v}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "::warning::Skipping: repository secrets not set:$missing (see docs/DEPLOY.md)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+      - uses: astral-sh/setup-uv@v6
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+        if: steps.secrets.outputs.ready == 'true'
+      - name: Apply database migrations
+        if: steps.secrets.outputs.ready == 'true'
+        working-directory: apps/api
+        run: uv sync --locked && uv run alembic upgrade head
+      - name: Collect prices
+        if: steps.secrets.outputs.ready == 'true'
+        run: uv run python -m collectors.prices ${{ inputs.backfill && '--backfill' || '' }}
