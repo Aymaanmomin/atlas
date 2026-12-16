@@ -4,7 +4,7 @@ _Claude updates this file at the end of every milestone and whenever it has to s
 Start every new conversation with: "Read PROGRESS.md and continue."_
 
 ## Current milestone
-M2 — Prices, search, company page, chart (not started)
+M2: Prices, search, company page, chart. **Code done and CI green; atlas-dev backfill running; prod setup is a human step.**
 
 ## Done
 - **M0 (2026-12-15)**: monorepo with apps/web (Next 16, TS, Tailwind v4, shadcn, dark), apps/api (FastAPI,
@@ -20,9 +20,11 @@ M2 — Prices, search, company page, chart (not started)
   CI runs DB tests on Postgres 17. Tests: api 8, collectors 50 (each DB test also runs on Postgres in CI).
 
 ## In progress / exact next steps
-- M2. Needs `MASSIVE_API_KEY` in `.env` and the `atlas-prod` Supabase project (DATABASE_URL as a GitHub
-  Actions secret + Vercel env var on atlas-api), then `alembic upgrade head` + `collectors.universe` on prod.
-- M2 should also add a scheduled `collect-universe.yml` (weekly) once prod exists.
+1. atlas-dev 2-year backfill (`uv run python -m collectors.prices --backfill`) is running locally. If it was
+   interrupted, rerun the same command (it resumes). Then record row counts + DB size below.
+2. Human: follow docs/DEPLOY.md section 4 (atlas-prod, GitHub secrets, run Collect universe, then Collect
+   prices with Backfill, then DATABASE_URL on Vercel atlas-api and redeploy).
+3. Then M2 is done. M3 next.
 
 ## Known issues / blockers
 - Local dev: the API runs on **port 8010** (`uv run fastapi dev index.py --port 8010`), because port 8000 is used
