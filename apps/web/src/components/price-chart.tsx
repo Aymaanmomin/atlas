@@ -51,6 +51,8 @@ export function PriceChart({ bars, asOf }: { bars: PriceBar[]; asOf: string | nu
       wickDownColor: DOWN,
       borderVisible: false,
     });
+    // Candles use the top 75%; volume (its own scale) the bottom 20%.
+    candles.current.priceScale().applyOptions({ scaleMargins: { top: 0.05, bottom: 0.25 } });
     volume.current = c.addSeries(HistogramSeries, {
       priceScaleId: "",
       priceFormat: { type: "volume" },
