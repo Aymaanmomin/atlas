@@ -3,6 +3,41 @@
 Talking points for each milestone: what was built, the key design decisions, and why.
 Details and the full decision log are in [DECISIONS.md](DECISIONS.md).
 
+## M0: Skeleton, CI and deploy
+
+**What I built:** a monorepo with a Next.js frontend, a FastAPI backend and a package of Python data
+collectors, all on free tiers with no always-on servers. Live at https://atlas-sp500.vercel.app/
+(the API is at https://atlas-api-two-liart.vercel.app/api/v1/health).
+
+**Deployment**
+- Two Vercel projects from one repo, each with its own root folder (`apps/web`, `apps/api`), so either
+  can be rebuilt and deployed without the other.
+- The API runs as a serverless Python function. No Vercel config file is needed: Vercel detects FastAPI
+  through `index.py`. All routes are versioned under `/api/v1`.
+
+**Frontend calls the API from the server**
+- Next.js fetches the health check on the server for each request and streams it into the page inside a
+  Suspense boundary, so the static shell loads instantly.
+- The API URL never reaches the browser, and no CORS setup is needed.
+
+**Types can't drift**
+- The API's OpenAPI schema is saved in the repo, and the frontend's TypeScript types are generated from it.
+- A test fails if the saved schema is out of date, and CI fails if the generated types are.
+
+**Errors are values**
+- `getHealth()` never throws: a timeout, an error status or an unexpected reply all become
+  "unreachable" with a reason. Tests cover each case with a mocked `fetch`, no network.
+
+**Shared code without coupling deploys**
+- The collectors depend on the API package as an editable path dependency, so database models live in
+  one place. The API keeps its own lock file, which keeps its Vercel deploy simple.
+- I found that the API's editable install was broken: it installed no `.pth` file, so the package
+  couldn't be imported from other projects. I fixed it by switching the build backend to `uv_build`.
+
+**CI**
+- GitHub Actions runs three parallel jobs on every push: web, api and collectors. They cover lint,
+  strict type checks (TypeScript and mypy), tests and a production build.
+
 ## M1: Data model and the S&P 500 universe
 
 **What I built:** a Postgres schema (SQLAlchemy 2 + Alembic) and a pipeline that loads the current
