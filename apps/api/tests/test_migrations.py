@@ -19,7 +19,15 @@ from atlas_api.db.session import normalize_database_url
 
 API_DIR = Path(__file__).resolve().parent.parent
 
-EXPECTED_TABLES = {"companies", "ticker_history", "sp500_membership", "source_documents", "events"}
+EXPECTED_TABLES = {
+    "companies",
+    "ticker_history",
+    "sp500_membership",
+    "source_documents",
+    "events",
+    "daily_prices",
+    "stock_splits",
+}
 
 
 def _alembic(engine: Engine, *args: str) -> None:

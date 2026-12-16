@@ -10,6 +10,7 @@ Conventions (see CLAUDE.md "Data rules"):
 """
 
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
@@ -19,6 +20,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
@@ -153,5 +155,59 @@ class Event(Base):
     source_document_id: Mapped[int] = mapped_column(ForeignKey("source_documents.id"), index=True)
     supersedes_id: Mapped[int | None] = mapped_column(ForeignKey("events.id"))
     payload: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    source_url: Mapped[str] = mapped_column(Text)
+    retrieved_at: Mapped[datetime]
+
+
+PRICE = Numeric(14, 4)
+
+
+class DailyPrice(Base):
+    """One raw (NOT split-adjusted) end-of-day bar per listed security per trading day.
+
+    Keyed by ticker because each share class trades separately (GOOGL vs GOOG). `company_cik` links
+    the bar to its issuer. Adjustment for splits happens when the data is read (see `stock_splits`),
+    so a new split never leaves stored rows on mixed bases.
+    """
+
+    __tablename__ = "daily_prices"
+    __table_args__ = (
+        Index("ix_daily_prices_company_cik_trade_date", "company_cik", "trade_date"),
+        Index("ix_daily_prices_trade_date", "trade_date"),
+    )
+
+    ticker: Mapped[str] = mapped_column(TICKER, primary_key=True)
+    trade_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    company_cik: Mapped[int] = mapped_column(ForeignKey("companies.cik"))
+    open: Mapped[Decimal] = mapped_column(PRICE)
+    high: Mapped[Decimal] = mapped_column(PRICE)
+    low: Mapped[Decimal] = mapped_column(PRICE)
+    close: Mapped[Decimal] = mapped_column(PRICE)
+    volume: Mapped[int] = mapped_column(BigInteger)
+    vwap: Mapped[Decimal | None] = mapped_column(PRICE)
+    transactions: Mapped[int | None] = mapped_column(Integer)
+    source_document_id: Mapped[int] = mapped_column(ForeignKey("source_documents.id"))
+    source_url: Mapped[str] = mapped_column(Text)
+    retrieved_at: Mapped[datetime]
+
+
+class StockSplit(Base):
+    """A split executed on `execution_date`: `split_from` old shares became `split_to` new shares.
+
+    Bars dated before execution_date are divided by split_to/split_from when read (volume is
+    multiplied by it).
+    """
+
+    __tablename__ = "stock_splits"
+    __table_args__ = (
+        UniqueConstraint("ticker", "execution_date"),
+        CheckConstraint("split_from > 0 AND split_to > 0", name="positive_ratio"),
+    )
+
+    id: Mapped[int] = mapped_column(BigIntPK, primary_key=True)
+    ticker: Mapped[str] = mapped_column(TICKER)
+    execution_date: Mapped[date] = mapped_column(Date)
+    split_from: Mapped[Decimal] = mapped_column(Numeric(18, 8))
+    split_to: Mapped[Decimal] = mapped_column(Numeric(18, 8))
     source_url: Mapped[str] = mapped_column(Text)
     retrieved_at: Mapped[datetime]
