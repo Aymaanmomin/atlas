@@ -54,6 +54,34 @@ vercel.com with your GitHub account. Hobby needs no credit card.
 - From M2 on, add `DATABASE_URL` (the **atlas-prod** Supabase session-pooler string) to the **atlas-api** project's
   environment variables.
 
+## 4. Production database and scheduled jobs (from M2)
+
+The live site reads from a separate free Supabase project, **atlas-prod**, filled by GitHub Actions.
+
+1. **Create the database.** supabase.com → **New project** → name `atlas-prod`, Free plan, same region as
+   atlas-dev → save the database password. When it's ready: **Connect** → **Session pooler** → copy the URI
+   and put the password in it. Username format: `postgres.<project-ref>`.
+2. **Add GitHub secrets.** github.com → your `atlas` repo → **Settings → Secrets and variables → Actions →
+   New repository secret**. Add three:
+   - `DATABASE_URL`: the atlas-prod session pooler URI from step 1
+   - `MASSIVE_API_KEY`: same as in your `.env`
+   - `SEC_USER_AGENT`: same as in your `.env` (must include your email)
+3. **Load companies.** Repo → **Actions** → **Collect universe** → **Run workflow** → **Run workflow**.
+   This also creates the tables (migrations run first). About 1 minute. The log should end with
+   `mapped 503 securities -> 500 companies; unmapped 0`.
+4. **Backfill prices.** **Actions** → **Collect prices** → **Run workflow** → tick **Backfill** → **Run
+   workflow**. About 2 hours (free plan: 5 requests/minute). It stops cleanly at the free plan's 2-year
+   history limit. If it's interrupted, run it again: it resumes.
+5. **Point the API at prod.** vercel.com → **atlas-api** → **Settings → Environment Variables** → add
+   `DATABASE_URL` = the same atlas-prod URI (Production environment) → **Save**. Then **Deployments** →
+   newest → **⋯ → Redeploy**.
+6. **Check.** Open `https://<your-api>.vercel.app/api/v1/search?q=nvda`, then the web URL → search "nvda"
+   → the chart shows "End-of-day data as of …".
+
+After that, **Collect prices** runs every night (Tue–Sat 06:30 UTC) and **Collect universe** every Monday.
+The nightly job also keeps the free Supabase project from pausing for inactivity. Until the secrets
+exist, both workflows succeed but skip with a warning.
+
 ## Troubleshooting
 
 | Symptom | Fix |
@@ -63,3 +91,6 @@ vercel.com with your GitHub account. Hobby needs no credit card.
 | API build: "No entrypoint found" | Root Directory must be `apps/api` (the folder that contains `index.py`). |
 | API returns 404 at `/` | Expected: every route is under `/api/v1/`. |
 | Web build fails on types | Run `npm run typecheck` locally. CI runs the same check on every push. |
+| Company pages say "No price data yet" | atlas-prod has no prices: run step 4, and check `DATABASE_URL` on atlas-api (step 5). |
+| Collect workflow shows "Skipping: repository secrets not set" | Add the secrets in step 2. |
+| Collect prices fails with 403 on a recent date | `MASSIVE_API_KEY` secret is wrong or the plan changed. Older dates returning 403 are expected (2-year limit). |

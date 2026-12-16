@@ -82,3 +82,47 @@ S&P 500 and links each company to its SEC CIK. On the real data, all 503 listed 
   CI, and a test checks that the migration matches the models exactly.
 - Each test file is labelled as recorded or hand-built, with its origin. I replaced the one hand-built
   file (SEC tickers) with a trimmed real recording as soon as one was available.
+
+## M2: Prices, search, company page and chart
+
+**What I built:** a nightly pipeline that loads end-of-day bars for every S&P 500 security from Massive
+(free plan), a read-only API for search, company details and prices, and the first real UI: a
+keyboard-navigable search box, a company page with tabs, and a candlestick + volume chart.
+
+**Correct prices across splits**
+- Bars are stored **raw**, and splits are kept in their own table and applied when the API reads data.
+  If adjusted prices were stored, every new split would leave older rows on a different basis than newer
+  ones. With raw bars, a split only adds one row.
+- Real data surprise: Massive encodes spin-offs as fractional "forward splits" (Honeywell 1000→1061). I
+  apply them so charts stay continuous, store the type, and document that volume near them is approximate.
+- Money is never a float: `NUMERIC(14,4)` in Postgres, JSON parsed with `parse_float=Decimal`, adjustment
+  math in `Decimal`, rounded to 4 dp only at the API boundary.
+
+**Free-tier engineering**
+- 5 requests/minute: one request every 12.5 s, and a 429 waits at least 60 s. The grouped daily endpoint
+  returns every US stock for a date in one request, so 2 years is about 520 requests (about 2 hours), not
+  250,000.
+- The free plan serves 2 years. A 403 for an older date means "history starts here": no retry, and the
+  backfill (which walks newest-first) stops. A 403 on a recent date is a real error, such as a bad key.
+- Resumable: one transaction per day, skipping stored dates. The nightly run re-fetches 3 days and upserts
+  to pick up corrections, and never asks for "today" (bars are published after midnight ET).
+
+**Security detail**
+- The API key goes in an `Authorization` header, never the URL. Otherwise HTTP logging would print it into
+  public GitHub Actions logs. URLs are redacted before storing, and a test asserts the key never appears
+  in logs or the database.
+
+**Serving it fast for $0**
+- EOD data changes once a night, so API responses carry CDN cache headers and the web app caches server
+  fetches for an hour. Most traffic never reaches the database.
+- No client-side connection pool (`NullPool`): serverless functions are short-lived and Supabase pools
+  server-side.
+- The search box calls a same-origin Next.js route that proxies the API: no CORS, and the API URL stays
+  server-only.
+
+**Testing**
+- Recorded Massive responses (a real trading day, the splits feed, and the free plan's actual 403 body).
+  The collector runs end to end against a mock transport with a fake clock: boundary stop, holiday,
+  resume, idempotent re-run, dry run.
+- API endpoints are tested on SQLite and Postgres, including LIKE-wildcard escaping in search and a
+  rename keeping chart history. The web side has keyboard-navigation tests for the ARIA combobox.

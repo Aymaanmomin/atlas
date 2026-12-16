@@ -63,11 +63,28 @@ Postgres on Supabase (free tier), schema managed by Alembic only. `DATABASE_URL`
 cd apps/api && uv run alembic upgrade head        # create/upgrade tables
 uv run python -m collectors.universe --dry-run    # from repo root: fetch + map + report, then roll back
 uv run python -m collectors.universe              # load S&P 500 companies, membership, tickers
+uv run python -m collectors.prices --backfill     # ~2 years of daily bars (~2 h at 5 req/min; resumable)
+uv run python -m collectors.prices                # incremental: last few days up to yesterday (ET)
 ```
 
+Scheduled in production by `.github/workflows/collect-prices.yml` (nightly, after midnight ET) and
+`collect-universe.yml` (weekly).
+
+## API
+
+Read-only, under `/api/v1` (interactive docs at `/api/v1/docs`):
+
+| Endpoint | Returns |
+|---|---|
+| `GET /health` | status, version |
+| `GET /search?q=nvda` | current S&P 500 securities by ticker or name |
+| `GET /companies/{ticker}` | company (CIK, sector, share classes, latest trade date) |
+| `GET /companies/{ticker}/prices?range=1M\|6M\|1Y\|2Y` | split-adjusted daily bars and `as_of` (end of day, never real time) |
+
 Core tables: `companies` (PK = SEC CIK), `ticker_history`, `sp500_membership`, `source_documents`
-(URL + sha256, never the raw bytes) and `events` (separate event, transaction and disclosure dates;
-amendments supersede rather than overwrite). Raw downloads go to `data/raw/` (gitignored).
+(URL + sha256, never the raw bytes), `events` (separate event, transaction and disclosure dates;
+amendments supersede rather than overwrite), `daily_prices` (raw bars) and `stock_splits` (applied
+when prices are read). Raw downloads go to `data/raw/` (gitignored).
 
 ## Checks (same as CI)
 
