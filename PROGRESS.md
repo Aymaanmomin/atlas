@@ -10,10 +10,10 @@ M1 — Data model + S&P 500 universe (not started)
 - **M0 (2026-12-15)**: monorepo with apps/web (Next 16, TS, Tailwind v4, shadcn, dark), apps/api (FastAPI,
   `/api/v1/health`, Vercel entrypoint `index.py`), collectors/ stub sharing `atlas_api`, CI (.github/workflows/ci.yml:
   web, api and collectors jobs), README, docs/DEPLOY.md, .env.example. Tests: web 8, api 4, collectors 3.
+- **Live (deployed on Vercel Hobby, CI green):** web https://atlas-sp500.vercel.app/ ·
+  API https://atlas-api-two-liart.vercel.app (health: `/api/v1/health`, docs: `/api/v1/docs`).
 
 ## In progress / exact next steps
-- Human: move `atlas-kit/.env` to the repo root (`mv atlas-kit/.env .env && rmdir atlas-kit`).
-- Human: push, confirm CI is green, follow docs/DEPLOY.md.
 - Then M1 (needs `DATABASE_URL` in `.env`).
 
 ## Known issues / blockers

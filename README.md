@@ -5,6 +5,8 @@ contracts on one point-in-time timeline. A portfolio project built on a $0/month
 
 > Status: **M0 — skeleton, CI and deploy.** See [PROGRESS.md](PROGRESS.md) and [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
+**Live:** web: <https://atlas-sp500.vercel.app/> · API: <https://atlas-api-two-liart.vercel.app/api/v1/health> ([docs](https://atlas-api-two-liart.vercel.app/api/v1/docs))
+
 ## Architecture
 
 ```
@@ -30,10 +32,10 @@ Node.js 22+, Python 3.12 (uv installs it automatically), [uv](https://docs.astra
 ```bash
 cp .env.example .env            # fill in values as milestones need them
 
-# Terminal 1 — API on http://localhost:8000 (docs at /api/v1/docs)
+# Terminal 1 — API on http://localhost:8010 (docs at /api/v1/docs)
 cd apps/api
 uv sync
-uv run fastapi dev index.py
+uv run fastapi dev index.py --port 8010
 
 # Terminal 2 — web on http://localhost:3000
 cd apps/web
@@ -41,8 +43,9 @@ npm install
 npm run dev
 ```
 
-The home page should read **API: ok**. If port 8000 is taken, run the API with `--port 8010` and start the web app
-with `API_BASE_URL=http://127.0.0.1:8010 npm run dev` (or put it in `apps/web/.env.local`).
+The web app finds the API through `API_BASE_URL`. Locally that's `http://127.0.0.1:8010`, set in
+`apps/web/.env.local` (gitignored). We use 8010 because port 8000 is often taken by other projects; the code's
+fallback is `http://localhost:8000`. The home page should read **API: ok**.
 
 Collectors (from the repo root):
 
