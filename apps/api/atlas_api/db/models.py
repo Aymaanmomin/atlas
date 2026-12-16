@@ -195,7 +195,7 @@ class StockSplit(Base):
     """A split executed on `execution_date`: `split_from` old shares became `split_to` new shares.
 
     Bars dated before execution_date are divided by split_to/split_from when read (volume is
-    multiplied by it).
+    multiplied by it), which keeps a price chart continuous across the event.
     """
 
     __tablename__ = "stock_splits"
@@ -209,5 +209,8 @@ class StockSplit(Base):
     execution_date: Mapped[date] = mapped_column(Date)
     split_from: Mapped[Decimal] = mapped_column(Numeric(18, 8))
     split_to: Mapped[Decimal] = mapped_column(Numeric(18, 8))
+    # forward_split | reverse_split | stock_dividend, as Massive labels it. Massive also encodes
+    # spin-off price adjustments as fractional forward splits (e.g. 1000 -> 1061).
+    adjustment_type: Mapped[str | None] = mapped_column(String(32))
     source_url: Mapped[str] = mapped_column(Text)
     retrieved_at: Mapped[datetime]

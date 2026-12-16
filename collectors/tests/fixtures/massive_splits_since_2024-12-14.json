@@ -1,0 +1,258 @@
+{
+ "status": "OK",
+ "request_id": "b64eae31050042698d48d308a39d0685",
+ "results": [
+  {
+   "id": "E22cb1bd7d408ab71af1b55c678f5d86e3fe7083977cbc1bc5c9b80d74bb9c4e4",
+   "execution_date": "2024-12-16",
+   "split_from": 1.0,
+   "split_to": 2.0,
+   "ticker": "PANW",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.5
+  },
+  {
+   "id": "E009dc16f07c9ca704840e386d64b09786c2fa37088a408948c6c318310ca2d8d",
+   "execution_date": "2024-12-20",
+   "split_from": 1.0,
+   "split_to": 5.0,
+   "ticker": "TSCO",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.2
+  },
+  {
+   "id": "P2e84e28d9e6c51e8afb1131520b19ba16adc717b882d039ebabcc352b73e4417",
+   "execution_date": "2025-01-21",
+   "split_from": 1000.0,
+   "split_to": 1033.0,
+   "ticker": "LEN",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.968054
+  },
+  {
+   "id": "P20c8b9a31b7c0dc63892ec3bce19f92ea2381b9b69548c3b3df8bbd4ce121456",
+   "execution_date": "2025-02-24",
+   "split_from": 1000.0,
+   "split_to": 1323.0,
+   "ticker": "WDC",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.755858
+  },
+  {
+   "id": "E3b6ecc63cab3943ecaf26b3f273b1f2599e031a0a5a2c8fc730e4e894902e09a",
+   "execution_date": "2025-05-22",
+   "split_from": 1.0,
+   "split_to": 2.0,
+   "ticker": "FAST",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.5
+  },
+  {
+   "id": "Efa38e176d2b5f89ee822cb3518470b5c55302533ffa9f234835434e9d4c7997a",
+   "execution_date": "2025-06-10",
+   "split_from": 1.0,
+   "split_to": 15.0,
+   "ticker": "ORLY",
+   "adjustment_type": "stock_dividend",
+   "historical_adjustment_factor": 0.066667
+  },
+  {
+   "id": "Ed8c95c53489aadade28b9af48b126b877c643a69ab3a581ec22be7110830cdac",
+   "execution_date": "2025-06-18",
+   "split_from": 1.0,
+   "split_to": 4.0,
+   "ticker": "IBKR",
+   "adjustment_type": "stock_dividend",
+   "historical_adjustment_factor": 0.25
+  },
+  {
+   "id": "P36a60c15f279c1f6a0cd0c867ef12f1ce1228117cfd118d67e3fc4e0b5e42f57",
+   "execution_date": "2025-06-30",
+   "split_from": 1000.0,
+   "split_to": 1327.0,
+   "ticker": "FTV",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.75358
+  },
+  {
+   "id": "Padbaea00469097d9434039934affb5a3f7694a2774160b65d42aabb913d00804",
+   "execution_date": "2025-10-30",
+   "split_from": 1000.0,
+   "split_to": 1061.0,
+   "ticker": "HON",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.942507
+  },
+  {
+   "id": "Pbae07508055debbd7a2697fe8252981b7cc827f82383f8c47aef1d24fae8a25d",
+   "execution_date": "2025-11-03",
+   "split_from": 100.0,
+   "split_to": 239.0,
+   "ticker": "DD",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 1.25523
+  },
+  {
+   "id": "Ea5faf86b4104338a450f706dda364e6831195acf142c679391a5c1c289a25f95",
+   "execution_date": "2025-11-17",
+   "split_from": 1.0,
+   "split_to": 10.0,
+   "ticker": "NFLX",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.1
+  },
+  {
+   "id": "E322f37f622ea54b32882887b2a788a14d9a777b75f37aed051a602fcdb847d7d",
+   "execution_date": "2025-12-18",
+   "split_from": 1.0,
+   "split_to": 5.0,
+   "ticker": "NOW",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.2
+  },
+  {
+   "id": "E4287f60ce435eb25d8c0452cdbc448c5485d65a0b11b13aeb255b46173178eaa",
+   "execution_date": "2025-12-23",
+   "split_from": 1.0,
+   "split_to": 3.0,
+   "ticker": "TPL",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.333333
+  },
+  {
+   "id": "E916105c562d5c9ddc0655dff7f7ac2ed56a3dd8b1900d8521a73b93d8f82e53b",
+   "execution_date": "2026-01-15",
+   "split_from": 5.0,
+   "split_to": 1.0,
+   "ticker": "AMCR",
+   "adjustment_type": "reverse_split",
+   "historical_adjustment_factor": 5.0
+  },
+  {
+   "id": "P783b3d931267f871d948f6851a7f1e6030f33f3c658c0b9e1cba261478ea4e8e",
+   "execution_date": "2026-02-10",
+   "split_from": 1000.0,
+   "split_to": 1276.0,
+   "ticker": "BDX",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.783699
+  },
+  {
+   "id": "Pcc7dc76e6f5a5fbceb33e74802c4e0ce86e543309ed7c6d580f713e6e38efbb2",
+   "execution_date": "2026-04-01",
+   "split_from": 1000.0,
+   "split_to": 1155.0,
+   "ticker": "APTV",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.865801
+  },
+  {
+   "id": "E3d4d4c556a2cfd58a7d4165ec137abfebeeeae2854291df2c19ebd2e7ed42035",
+   "execution_date": "2026-04-06",
+   "split_from": 1.0,
+   "split_to": 25.0,
+   "ticker": "BKNG",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.04
+  },
+  {
+   "id": "E1772667cbfaeb8c8ee983c8de51e6a53f70b2dbc92ea6b070b5f6576e5ca263a",
+   "execution_date": "2026-05-08",
+   "split_from": 1.0,
+   "split_to": 5.0,
+   "ticker": "CVNA",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.2
+  },
+  {
+   "id": "P5a1b8ab12f530b3147c1ac0ac79942fd5853b06fe5be8fd2c9ede5cf17f145dc",
+   "execution_date": "2026-06-01",
+   "split_from": 1000.0,
+   "split_to": 1226.0,
+   "ticker": "FDX",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.815661
+  },
+  {
+   "id": "Edd9dd124187dfa7354bf38a483c440ae435f12dcb2afe0f7def3997ed37e47ac",
+   "execution_date": "2026-06-12",
+   "split_from": 1.0,
+   "split_to": 10.0,
+   "ticker": "KLAC",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.1
+  },
+  {
+   "id": "Ed9acf5d1a7b6734f813245e2b49c85e4237898981d23a38897f4849f37bbdc39",
+   "execution_date": "2026-06-24",
+   "split_from": 3.0,
+   "split_to": 1.0,
+   "ticker": "DD",
+   "adjustment_type": "reverse_split",
+   "historical_adjustment_factor": 3.0
+  },
+  {
+   "id": "E0f7a58bf74a4cc0965f939a47eb0a18c56803efbaaec2bcf16db5a8f5aad7dbd",
+   "execution_date": "2026-07-02",
+   "split_from": 1.0,
+   "split_to": 4.0,
+   "ticker": "CRWD",
+   "adjustment_type": "stock_dividend",
+   "historical_adjustment_factor": 0.25
+  },
+  {
+   "id": "E3bbed498c62db9fd36efa308cdd927111a399001673bccd4824d930794e8ba88",
+   "execution_date": "2026-08-11",
+   "split_from": 1.0,
+   "split_to": 2.0,
+   "ticker": "MNST",
+   "adjustment_type": "stock_dividend",
+   "historical_adjustment_factor": 0.5
+  },
+  {
+   "id": "Ee98349b9b881855479540b1f8c4acf47e0d341178fb127ac0299631705d76a51",
+   "execution_date": "2026-09-03",
+   "split_from": 1.0,
+   "split_to": 2.0,
+   "ticker": "APH",
+   "adjustment_type": "stock_dividend",
+   "historical_adjustment_factor": 0.5
+  },
+  {
+   "id": "E9e78f587e5015847f15ea87764e1cc37c555cae9c9008a5b9c5d5c8604c72bd3",
+   "execution_date": "2026-11-20",
+   "split_from": 1.0,
+   "split_to": 8.0,
+   "ticker": "SNDK",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 0.125
+  },
+  {
+   "id": "E2a7c9d7a04c3bffd47959e4213fef4d39d7df65e75f9ca743a7d25fb10ca6c54",
+   "execution_date": "2024-12-16",
+   "split_from": 2.0,
+   "split_to": 3.0,
+   "ticker": "PATK",
+   "adjustment_type": "stock_dividend",
+   "historical_adjustment_factor": 0.666667
+  },
+  {
+   "id": "Ef958e1447833d28a06427d57b79f98c462716f1626644513f52de318e9d31f13",
+   "execution_date": "2024-12-16",
+   "split_from": 20.0,
+   "split_to": 1.0,
+   "ticker": "MSTZ",
+   "adjustment_type": "reverse_split",
+   "historical_adjustment_factor": 20.0
+  },
+  {
+   "id": "E137b0d1ac0e612a35db1057c90e391068e790c6594badc82ae181ae125b19af3",
+   "execution_date": "2024-12-16",
+   "split_from": 1.0,
+   "split_to": 10.0,
+   "ticker": "MSTU",
+   "adjustment_type": "forward_split",
+   "historical_adjustment_factor": 10.0
+  }
+ ]
+}

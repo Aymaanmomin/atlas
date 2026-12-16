@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     env: str = "development"
     database_url: str | None = Field(default=None, validation_alias="DATABASE_URL")
     sec_user_agent: str | None = Field(default=None, validation_alias="SEC_USER_AGENT")
+    massive_api_key: str | None = Field(default=None, validation_alias="MASSIVE_API_KEY")
 
 
 @lru_cache

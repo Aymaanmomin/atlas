@@ -58,6 +58,7 @@ def upgrade() -> None:
         sa.Column("execution_date", sa.Date(), nullable=False),
         sa.Column("split_from", sa.Numeric(18, 8), nullable=False),
         sa.Column("split_to", sa.Numeric(18, 8), nullable=False),
+        sa.Column("adjustment_type", sa.String(32), nullable=True),
         sa.Column("source_url", sa.Text(), nullable=False),
         sa.Column("retrieved_at", TZ, nullable=False),
         sa.CheckConstraint(
