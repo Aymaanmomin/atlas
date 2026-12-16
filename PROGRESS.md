@@ -17,8 +17,9 @@ M1 — Data model + S&P 500 universe (not started)
 - Then M1 (needs `DATABASE_URL` in `.env`).
 
 ## Known issues / blockers
-- Another local Python process was listening on 127.0.0.1:8000 during M0. If the page says "API: unreachable"
-  locally, see the README note on using another port.
+- Local dev: the API runs on **port 8010** (`uv run fastapi dev index.py --port 8010`), because port 8000 is used
+  by another project on this machine. The web app reaches it through `API_BASE_URL=http://127.0.0.1:8010` in
+  `apps/web/.env.local`.
 
 ## Database size
 - M0: n/a (no database yet). Budget 400 MB.
