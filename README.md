@@ -1,0 +1,83 @@
+# Atlas
+
+Financial intelligence for the **S&P 500**: SEC filings, insider trades, institutional holdings and federal
+contracts on one point-in-time timeline. A portfolio project built on a $0/month stack.
+
+> Status: **M0 — skeleton, CI and deploy.** See [PROGRESS.md](PROGRESS.md) and [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+
+## Architecture
+
+```
+ Browser ──> apps/web (Next.js on Vercel) ──server-side fetch──> apps/api (FastAPI on Vercel Python functions)
+                                                                      │
+ GitHub Actions cron ──> collectors/ (Python, shares atlas_api) ──────┴──> Supabase Postgres
+```
+
+- **apps/web**: Next.js App Router, TypeScript, Tailwind v4, shadcn/ui, dark mode. Types for API responses are
+  generated from the API's OpenAPI schema (`npm run gen:api`).
+- **apps/api**: FastAPI + Pydantic v2, read-only, everything under `/api/v1`. Deployed as a Vercel Python function
+  (`index.py` is the entrypoint).
+- **collectors/**: scheduled batch jobs (`uv run python -m collectors.<name> [--backfill]`) run by GitHub Actions.
+  They depend on `apps/api` as an editable path dependency so models live in one place.
+- No always-on servers, no Docker, no paid services.
+
+## Prerequisites
+
+Node.js 22+, Python 3.12 (uv installs it automatically), [uv](https://docs.astral.sh/uv/).
+
+## Local development
+
+```bash
+cp .env.example .env            # fill in values as milestones need them
+
+# Terminal 1 — API on http://localhost:8000 (docs at /api/v1/docs)
+cd apps/api
+uv sync
+uv run fastapi dev index.py
+
+# Terminal 2 — web on http://localhost:3000
+cd apps/web
+npm install
+npm run dev
+```
+
+The home page should read **API: ok**. If port 8000 is taken, run the API with `--port 8010` and start the web app
+with `API_BASE_URL=http://127.0.0.1:8010 npm run dev` (or put it in `apps/web/.env.local`).
+
+Collectors (from the repo root):
+
+```bash
+uv sync
+uv run python -m collectors.hello --backfill
+```
+
+## Checks (same as CI)
+
+```bash
+cd apps/web && npm run lint && npm run typecheck && npm test -- --run
+cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest -q
+uv run ruff check . && uv run ruff format --check . && uv run pytest -q     # collectors, from repo root
+```
+
+After changing an API response model:
+
+```bash
+cd apps/api && uv run python -m scripts.export_openapi   # updates apps/api/openapi.json
+cd apps/web && npm run gen:api                           # updates src/lib/api-types.ts
+```
+
+CI fails if either file is stale.
+
+## Layout
+
+```
+apps/web/          Next.js frontend
+apps/api/          FastAPI backend (atlas_api package, index.py Vercel entrypoint, openapi.json)
+collectors/        scheduled data collectors + tests/fixtures
+.github/workflows/ CI (and, from M2, collect-*.yml schedules)
+docs/              PRD, build plan, decisions, deploy guide
+```
+
+## Deploying
+
+See [docs/DEPLOY.md](docs/DEPLOY.md) — two Vercel Hobby projects from this one repo.
