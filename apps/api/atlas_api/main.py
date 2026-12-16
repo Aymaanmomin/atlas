@@ -3,7 +3,7 @@
 from fastapi import APIRouter, FastAPI
 
 from atlas_api import __version__
-from atlas_api.routes import health
+from atlas_api.routes import companies, health, search
 
 API_PREFIX = "/api/v1"
 
@@ -19,6 +19,8 @@ def create_app() -> FastAPI:
     )
     v1 = APIRouter(prefix=API_PREFIX)
     v1.include_router(health.router)
+    v1.include_router(search.router)
+    v1.include_router(companies.router)
     app.include_router(v1)
     return app
 

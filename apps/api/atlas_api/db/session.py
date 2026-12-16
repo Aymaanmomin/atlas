@@ -1,9 +1,12 @@
 """Engine and session factories. Imported lazily so the API boots without DATABASE_URL."""
 
+from collections.abc import Iterator
 from functools import lru_cache
+from typing import Any
 
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from atlas_api.config import get_settings
 
@@ -21,7 +24,14 @@ def normalize_database_url(url: str) -> str:
 
 
 def make_engine(url: str) -> Engine:
-    return create_engine(normalize_database_url(url), pool_pre_ping=True)
+    """No client-side pool: Vercel functions and batch jobs are short-lived, and Supabase's pooler
+    already pools server-side. Server-side prepared statements are off, so the same code also works
+    through a transaction-mode pooler."""
+    url = normalize_database_url(url)
+    connect_args: dict[str, Any] = {}
+    if url.startswith("postgresql+psycopg://"):
+        connect_args["prepare_threshold"] = None
+    return create_engine(url, poolclass=NullPool, connect_args=connect_args)
 
 
 @lru_cache
@@ -34,3 +44,9 @@ def get_engine() -> Engine:
 
 def session_factory(engine: Engine | None = None) -> sessionmaker[Session]:
     return sessionmaker(bind=engine or get_engine(), expire_on_commit=False)
+
+
+def get_db() -> Iterator[Session]:
+    """FastAPI dependency: one read-only unit of work per request."""
+    with session_factory()() as session:
+        yield session
