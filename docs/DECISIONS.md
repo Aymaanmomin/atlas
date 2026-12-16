@@ -12,3 +12,13 @@ One line per decision: date, what, why.
 - 2026-12-15: Added mypy (strict) to the API checks. Vitest + Testing Library for the web. Dropped @vitejs/plugin-react (peer conflict, and Vitest handles JSX itself).
 - 2026-12-15: Accepted shadcn's `cn` npm package (maintained by shadcn, no install scripts) in place of clsx + tailwind-merge.
 - 2026-12-15: Dark mode is forced with `class="dark"` on `<html>`. No light theme or toggle until it's needed.
+- 2026-12-16: S&P 500 constituents come from Wikipedia's "List of S&P 500 companies" (free, CC BY-SA, has GICS sector/sub-industry, date added and CIK). Fetched with the MediaWiki parse API and pinned to a revision, so `source_url` is a permanent link to the exact data used.
+- 2026-12-16: companies has one row per CIK (~500), and sp500_membership/ticker_history one per listed security (~503). CLAUDE.md's CIK rule wins over BUILD_PLAN's "~503 companies".
+- 2026-12-16: CIK mapping: SEC company_tickers.json by normalized ticker is authoritative. Wikipedia's CIK column is a cross-check (conflicts are reported) and a fallback only when SEC lacks the ticker but knows the CIK. Unmapped rows are reported and never loaded.
+- 2026-12-16: Tickers are stored in dot form (BRK.B) and converted to dash form (BRK-B) only for SEC lookups.
+- 2026-12-16: Primary ticker of a dual-class issuer = lowest share class (GOOGL, FOXA, NWSA).
+- 2026-12-16: History is kept by closing rows (valid_to/removed_date), never deleting. A 1-for-1 ticker swap within a CIK is treated as a rename (membership kept). `valid_from` is the first date observed, not the true listing date.
+- 2026-12-16: Events: amendments insert a new row with `supersedes_id` (unique, so supersession forms a chain); `(type, external_id)` is the idempotency key for every future collector.
+- 2026-12-16: Collector safety rails: abort without writing if constituents fall outside 490-520, the SEC file has fewer than 5,000 entries, or more than 10 rows fail to map.
+- 2026-12-16: Tests run on in-memory SQLite (models and migration are dialect-portable) and also on Postgres 17 in CI via a service container (TEST_DATABASE_URL). Locally, `pgserver` (pip-installable Postgres) can stand in, with no Docker.
+- 2026-12-16: Wikipedia requests use a generic User-Agent (no personal email). SEC requests use SEC_USER_AGENT, as SEC requires.

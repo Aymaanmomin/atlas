@@ -54,12 +54,27 @@ uv sync
 uv run python -m collectors.hello --backfill
 ```
 
+## Database
+
+Postgres on Supabase (free tier), schema managed by Alembic only. `DATABASE_URL` in `.env` points at
+**atlas-dev** (see `.env.example` for the pooler URL format).
+
+```bash
+cd apps/api && uv run alembic upgrade head        # create/upgrade tables
+uv run python -m collectors.universe --dry-run    # from repo root: fetch + map + report, then roll back
+uv run python -m collectors.universe              # load S&P 500 companies, membership, tickers
+```
+
+Core tables: `companies` (PK = SEC CIK), `ticker_history`, `sp500_membership`, `source_documents`
+(URL + sha256, never the raw bytes) and `events` (separate event, transaction and disclosure dates;
+amendments supersede rather than overwrite). Raw downloads go to `data/raw/` (gitignored).
+
 ## Checks (same as CI)
 
 ```bash
 cd apps/web && npm run lint && npm run typecheck && npm test -- --run
 cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest -q
-uv run ruff check . && uv run ruff format --check . && uv run pytest -q     # collectors, from repo root
+uv run ruff check . && uv run ruff format --check . && uv run mypy collectors && uv run pytest -q  # collectors (repo root)
 ```
 
 After changing an API response model:
@@ -70,6 +85,9 @@ cd apps/web && npm run gen:api                           # updates src/lib/api-t
 ```
 
 CI fails if either file is stale.
+
+Database tests run on in-memory SQLite by default. Set `TEST_DATABASE_URL` to a **throwaway** Postgres to
+also run them there (CI does this with Postgres 17). The tests drop and create tables in that database.
 
 ## Layout
 

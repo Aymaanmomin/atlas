@@ -39,7 +39,7 @@ fintech software-engineering skill, so correctness, tests and clear architecture
 ```bash
 cd apps/web && npm run lint && npm run typecheck && npm test -- --run
 cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest -q
-uv run ruff check . && uv run ruff format --check . && uv run pytest -q   # collectors, from repo root
+uv run ruff check . && uv run ruff format --check . && uv run mypy collectors && uv run pytest -q   # collectors, repo root
 ```
 
 ## Stack (ask before changing)
