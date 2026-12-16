@@ -4,6 +4,43 @@
  */
 
 export interface paths {
+    "/api/v1/companies/{ticker}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company */
+        get: operations["company_api_v1_companies__ticker__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{ticker}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prices
+         * @description Daily bars, split-adjusted to today's share basis. End-of-day data, never real time.
+         */
+        get: operations["prices_api_v1_companies__ticker__prices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -21,10 +58,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description Current S&P 500 securities by ticker or company name. Exact ticker first, then ticker
+         *     prefix, then name matches.
+         */
+        get: operations["search_api_v1_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CompanyDetail */
+        CompanyDetail: {
+            /**
+             * Cik
+             * @description SEC Central Index Key: Atlas's company identifier
+             */
+            cik: number;
+            /** In Sp500 */
+            in_sp500: boolean;
+            /** Industry */
+            industry: string | null;
+            /** Latest Trade Date */
+            latest_trade_date: string | null;
+            /** Name */
+            name: string;
+            /** Primary Ticker */
+            primary_ticker: string | null;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            /** Sec Name */
+            sec_name: string | null;
+            /** Sector */
+            sector: string | null;
+            /** Share Class */
+            share_class: string | null;
+            /** Source Url */
+            source_url: string;
+            /**
+             * Ticker
+             * @description The ticker this page was requested by
+             */
+            ticker: string;
+            /**
+             * Tickers
+             * @description All S&P 500 tickers of this company (share classes)
+             */
+            tickers: string[];
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** HealthResponse */
         HealthResponse: {
             /** Env */
@@ -37,6 +141,71 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** PriceBar */
+        PriceBar: {
+            /** Close */
+            close: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+            /** Open */
+            open: number;
+            /** Volume */
+            volume: number;
+        };
+        /** PriceSeries */
+        PriceSeries: {
+            /**
+             * Adjustment
+             * @default split
+             * @constant
+             */
+            adjustment: "split";
+            /**
+             * As Of
+             * @description Latest trading day with data (end of day, not real time)
+             */
+            as_of: string | null;
+            /** Bars */
+            bars: components["schemas"]["PriceBar"][];
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "1M" | "6M" | "1Y" | "2Y";
+            /** Ticker */
+            ticker: string;
+        };
+        /** SearchResult */
+        SearchResult: {
+            /** Cik */
+            cik: number;
+            /** Name */
+            name: string;
+            /** Sector */
+            sector: string | null;
+            /** Ticker */
+            ticker: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -46,6 +215,70 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    company_api_v1_companies__ticker__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prices_api_v1_companies__ticker__prices_get: {
+        parameters: {
+            query?: {
+                range?: "1M" | "6M" | "1Y" | "2Y";
+            };
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceSeries"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -62,6 +295,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    search_api_v1_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResult"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
