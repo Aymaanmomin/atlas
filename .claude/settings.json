@@ -1,6 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "model": "opus",
   "permissions": {
     "allow": [
       "Bash(npm *)",
@@ -42,9 +41,6 @@
       "WebFetch(domain:docs.github.com)",
       "WebFetch(domain:github.com)"
     ],
-    "ask": [
-      "Bash(git push *)"
-    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.local)",
@@ -53,6 +49,14 @@
       "Bash(git push --force *)",
       "Bash(git reset --hard *)",
       "Bash(npm publish *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
     ]
+  },
+  "model": "opus",
+  "enabledPlugins": {
+    "playwright@anthropic-plugin-directory": true,
+    "impeccable@impeccable": true
   }
 }
