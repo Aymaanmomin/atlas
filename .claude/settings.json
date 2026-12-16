@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "opus",
+  "permissions": {
+    "allow": [
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "Bash(node *)",
+      "Bash(uv *)",
+      "Bash(python *)",
+      "Bash(python3 *)",
+      "Bash(pytest *)",
+      "Bash(ruff *)",
+      "Bash(alembic *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git switch *)",
+      "Bash(git checkout *)",
+      "Bash(git branch *)",
+      "Bash(git stash *)",
+      "Bash(gh run *)",
+      "Bash(gh workflow *)",
+      "WebFetch(domain:sec.gov)",
+      "WebFetch(domain:www.sec.gov)",
+      "WebFetch(domain:data.sec.gov)",
+      "WebFetch(domain:api.usaspending.gov)",
+      "WebFetch(domain:api.congress.gov)",
+      "WebFetch(domain:fred.stlouisfed.org)",
+      "WebFetch(domain:massive.com)",
+      "WebFetch(domain:ai.google.dev)",
+      "WebFetch(domain:supabase.com)",
+      "WebFetch(domain:vercel.com)",
+      "WebFetch(domain:nextjs.org)",
+      "WebFetch(domain:fastapi.tiangolo.com)",
+      "WebFetch(domain:ui.shadcn.com)",
+      "WebFetch(domain:tradingview.github.io)",
+      "WebFetch(domain:docs.sqlalchemy.org)",
+      "WebFetch(domain:docs.github.com)",
+      "WebFetch(domain:github.com)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.production)",
+      "Read(**/secrets/**)",
+      "Bash(git push --force *)",
+      "Bash(git reset --hard *)",
+      "Bash(npm publish *)"
+    ]
+  }
+}
