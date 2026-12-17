@@ -25,6 +25,8 @@ M2: Prices, search, company page, chart. **Code done and CI green; atlas-dev bac
 2. Human: follow docs/DEPLOY.md section 4 (atlas-prod, GitHub secrets, run Collect universe, then Collect
    prices with Backfill, then DATABASE_URL on Vercel atlas-api and redeploy).
 3. Then M2 is done. M3 next.
+4. Next, before or alongside M3: design pass (themes, palette, search rows). Spec in docs/DESIGN_NOTES.md.
+   It needs a decision first on 3 light-theme colors that fail WCAG AA for text (see the notes).
 
 ## Known issues / blockers
 - Local dev: the API runs on **port 8010** (`uv run fastapi dev index.py --port 8010`), because port 8000 is used
