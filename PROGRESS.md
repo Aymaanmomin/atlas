@@ -37,7 +37,8 @@ M2: Prices, search, company page, chart. **Done on atlas-dev; prod setup (DEPLOY
   by another project on this machine. The web app reaches it through `API_BASE_URL=http://127.0.0.1:8010` in
   `apps/web/.env.local`.
 - Early in the 2-year window, 12 current S&P tickers have no bars (later IPOs, spin-offs or ticker renames
-  not yet linked in ticker_history). Their charts start later. This is expected and not an error.
+  not yet linked in ticker_history, e.g. XYZ was SQ, FISV was FI). Their charts start later. Linking pre-M1
+  renames is a possible follow-up.
 - A company page for an unknown ticker shows "Company not found" but returns HTTP 200 (streaming render).
 
 ## Database size
