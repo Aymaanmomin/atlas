@@ -36,3 +36,11 @@ def test_splits_compound_and_fractional_ratios_round_to_4dp() -> None:
 def test_no_splits_is_identity() -> None:
     bars = [bar(date(2026, 1, 2), "1.2345")]
     assert split_adjust(bars, []) == bars
+
+
+def test_close_to_close_change_across_a_split_is_the_real_return() -> None:
+    # Raw $1,000 -> $105 across a 1-for-10 split is a +5% move, not -89.5%. The chart's
+    # drag-to-measure computes changes from these adjusted closes.
+    bars = [bar(date(2026, 6, 9), "1000"), bar(date(2026, 6, 11), "105")]
+    first, last = split_adjust(bars, [SplitEvent(date(2026, 6, 10), Decimal(1), Decimal(10))])
+    assert (last.close - first.close) / first.close == Decimal("0.05")

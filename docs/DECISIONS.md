@@ -41,3 +41,4 @@ One line per decision: date, what, why.
 - 2026-12-18: Search ties within a rank go to the security with the larger latest-day dollar volume (close × volume), a free liquidity proxy for market cap, so "nv" opens NVDA before NVR.
 - 2026-12-18: Volume moved to its own chart pane (lightweight-charts v5 panes), so volume bars never sit next to price-axis labels; a crosshair legend shows date/OHLC/change/volume.
 - 2026-12-18: One "selected" treatment (tint + gold inset ring, `SELECTED` in src/lib/ui.ts) for search rows, range buttons and tabs; no side-stripe accents.
+- 2026-12-18: Drag-to-measure: change = end close − start close (split-adjusted bars from the API), % vs start close; High/Low = highest daily high / lowest daily low; trading days = bars in range, inclusive. Chart pan/zoom by drag/wheel turned off so a drag always measures; range buttons navigate. Touch uses two taps (decided on pointerup, so scrolling never sets a point).

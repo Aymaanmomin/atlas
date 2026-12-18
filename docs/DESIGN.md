@@ -105,6 +105,17 @@ real-time".
 - Axis ticks read year, month or "Mar 3".
 - The chart recolors live when the theme changes, and keeps the visible range when the window is resized.
 - The TradingView attribution logo stays on (licence requirement).
+- **Drag to measure.** Press and drag across the chart (or tap two points on touch) to select a date
+  range. The range is shaded in gold, which here means a selection, never data. A floating summary shows
+  start → end, the $ and % change from split-adjusted closes (▲/▼ in gain/loss colors), trading days,
+  and the highest high / lowest low.
+  - Esc, a click outside the chart, a plain click on it, or a range button clears it.
+  - The result is announced once to screen readers.
+  - The chart doesn't pan or zoom by drag or wheel, so a drag always means "measure". The range buttons
+    are the navigation.
+  - Logic lives in `src/lib/measure.ts` (`measureRange`, `measureReducer`), tested without a canvas.
+
+![Drag to measure, dark](screenshots/measure-dark.png)
 
 **Tabs.** Overview plus later sections (Financials, Earnings, Insiders, Ownership, Government, News).
 Unbuilt tabs say "Planned." and describe what's coming. On narrow screens the tab row scrolls sideways
