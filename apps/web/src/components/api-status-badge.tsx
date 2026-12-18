@@ -1,19 +1,19 @@
-import { Badge } from "@/components/ui/badge";
 import type { ApiHealth } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
-/** Presentational: renders "API: ok" / "API: unreachable" for a health result. */
+/** Small footer indicator: a status dot (shape-independent text too) plus "API: ok" / "API: unreachable". */
 export function ApiStatusBadge({ health }: { health: ApiHealth }) {
-  if (health.state === "ok") {
-    return (
-      <Badge variant="secondary" title={`version ${health.version}`}>
-        <span aria-hidden className="size-2 rounded-full bg-gain" />
-        API: ok
-      </Badge>
-    );
-  }
+  const ok = health.state === "ok";
   return (
-    <Badge variant="destructive" title={health.reason}>
-      API: unreachable
-    </Badge>
+    <span
+      className="inline-flex items-center gap-1.5"
+      title={ok ? `version ${health.version}` : health.reason}
+    >
+      <span
+        aria-hidden
+        className={cn("size-1.5 rounded-full", ok ? "bg-gain" : "bg-loss")}
+      />
+      {ok ? "API: ok" : "API: unreachable"}
+    </span>
   );
 }

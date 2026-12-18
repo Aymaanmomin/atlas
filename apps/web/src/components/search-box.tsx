@@ -15,9 +15,11 @@ const DEBOUNCE_MS = 150;
 export function SearchBox({
   className,
   autoFocus,
+  size = "default",
 }: {
   className?: string;
   autoFocus?: boolean;
+  size?: "default" | "lg";
 }) {
   const router = useRouter();
   const listId = useId();
@@ -106,7 +108,13 @@ export function SearchBox({
   const optionId = (i: number) => `${listId}-option-${i}`;
 
   return (
-    <div className={cn("relative w-full max-w-md", className)}>
+    <div
+      className={cn(
+        "relative w-full",
+        size === "lg" ? "max-w-xl" : "max-w-md",
+        className,
+      )}
+    >
       <Input
         ref={inputRef}
         type="search"
@@ -117,7 +125,10 @@ export function SearchBox({
         aria-controls={listId}
         aria-activedescendant={expanded ? optionId(active) : undefined}
         placeholder="Search ticker or company…"
-        className="uppercase placeholder:normal-case"
+        className={cn(
+          "uppercase placeholder:normal-case",
+          size === "lg" && "h-12 rounded-xl px-4 text-base md:text-base",
+        )}
         autoComplete="off"
         spellCheck={false}
         autoFocus={autoFocus}

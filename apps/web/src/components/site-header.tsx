@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { HeaderSearch } from "@/components/header-search";
 import { SearchBox } from "@/components/search-box";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -10,7 +12,10 @@ export function SiteHeader() {
         <Link href="/" className="text-lg font-semibold tracking-tight">
           Atlas
         </Link>
-        <SearchBox className="ml-auto" />
+        {/* usePathname() on dynamic routes needs a Suspense boundary; the fallback is the same box. */}
+        <Suspense fallback={<SearchBox className="ml-auto" />}>
+          <HeaderSearch />
+        </Suspense>
         <ThemeToggle />
       </div>
     </header>

@@ -6,6 +6,7 @@ How the Atlas UI looks and behaves, as built. The original spec and its reasonin
 | Dark (default) | Light |
 |---|---|
 | ![Company page, dark](screenshots/company-dark.png) | ![Company page, light](screenshots/company-light.png) |
+| ![Home page, dark](screenshots/home-dark.png) | ![Home page, light](screenshots/home-light.png) |
 
 ## Principles
 
@@ -70,7 +71,17 @@ a selected search row below 4.5:1.
 
 ## Components
 
-**Header.** Wordmark, search and theme toggle in a sticky bar with a translucent background.
+**Header.** Wordmark, search and theme toggle in a sticky bar with a translucent background. On the
+home page the header search hides, because the page has its own large one.
+
+**Home.** A centered landing section: the Atlas name, a one-line description, and the search box at
+its large size (`<SearchBox size="lg">`, 48px tall). Below it, quick links to six popular tickers
+(NVDA, AAPL, MSFT, AMZN, GOOGL, META). Each shows the last close and the ▲/▼ daily change, under a
+"Closes as of … · end-of-day, not real-time" line. Quotes are fetched at request time and cached for an
+hour, never at build time. If the API is down, the links still render, with "—".
+
+**Footer.** The data disclaimer (end-of-day, non-commercial, not investment advice) and a small API
+status indicator: a dot plus "API: ok" or "API: unreachable".
 
 **Search (combobox).** ARIA combobox: `aria-activedescendant`, ↑/↓ wrap around, Enter opens, Esc closes,
 click works. The input *displays* uppercase (CSS only; the value and matching stay case-insensitive).
@@ -125,12 +136,11 @@ Fixed in this pass:
 - dated, empty and error search states
 - one shared selected style
 - the stray axis label
+- home page: now a landing section with search and popular tickers; API status moved to the footer
 - tab overflow on mobile
 - light-theme contrast of the selection outline and tint
 
 Still open, in rough priority order:
-- Home page leads with a developer "System status" card. It should lead with search and a market
-  snapshot (with an as-of date).
 - The chart is `role="img"` with no text alternative. Add a summary (range, start → end, high/low) and
   a hidden data table.
 - Tab and range aren't in the URL, so back, refresh and share lose them. Sync them to `?tab=&range=`.
