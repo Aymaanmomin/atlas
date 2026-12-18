@@ -1,7 +1,7 @@
 # Design notes: theme and search pass
 
-Spec for the upcoming design pass. **Not implemented yet.** Each section ends with notes on where the
-current code needs to change.
+Spec for the design pass. **Implemented 2026-12-18**; the system as built is described in
+[DESIGN.md](DESIGN.md). Each section ends with notes on where the code changed.
 
 ## Palettes
 
@@ -14,9 +14,9 @@ Dark is the default when the system setting is unknown.
 | border | `#23304A` | `#E2E7EF` | dividers, card outlines |
 | text | `#E8EDF5` | `#0E1626` | body text, prices |
 | muted | `#8A97AD` | `#5B6577` | labels, secondary text, axis text |
-| accent (Atlas gold) | `#F2B84B` | `#B07A12` | **selection, focus and brand only** |
-| gain | `#22C38E` | `#0E9B6A` | up moves, always with ▲ |
-| loss | `#F0616D` | `#D23A48` | down moves, always with ▼ |
+| accent (Atlas gold) | `#F2B84B` | `#95670F` | **selection, focus and brand only** |
+| gain | `#22C38E` | `#0B8057` | up moves, always with ▲ |
+| loss | `#F0616D` | `#CD3846` | down moves, always with ▼ |
 
 Rules:
 - Gains and losses always pair color with ▲/▼, so meaning never depends on color alone.
@@ -24,7 +24,7 @@ Rules:
 - All prices and numbers use tabular figures (`font-variant-numeric: tabular-nums`, Tailwind `tabular-nums`),
   so columns of digits line up and don't jitter when values change.
 
-### WCAG AA check (computed 2026-12-16)
+### WCAG AA check (computed 2026-12-16, light values updated 2026-12-18)
 
 Normal text needs 4.5:1. Large text and UI components (focus rings, icons, chart marks) need 3:1.
 
@@ -32,24 +32,15 @@ Normal text needs 4.5:1. Large text and UI components (focus rings, icons, chart
 |---|---|---|
 | text | 15.93 / 14.48 | 17.00 / 18.08 |
 | muted | 6.34 / 5.77 | 5.52 / 5.88 |
-| accent | 10.46 / 9.51 | **3.50 / 3.72** |
-| gain | 8.26 / 7.51 | **3.34 / 3.55** |
-| loss | 5.92 / 5.38 | **4.45** / 4.73 |
+| accent | 10.46 / 9.51 | 4.67 / 4.97 |
+| gain | 8.26 / 7.51 | 4.66 / 4.95 |
+| loss | 5.92 / 5.38 | 4.64 / 4.94 |
 | border | 1.42 / 1.29 | 1.17 / 1.24 |
 
-- **Dark passes everywhere.**
-- **Light: three colors fail AA for normal text.** Accent and gain pass only the 3:1 bar for large text and
-  UI. Loss narrowly fails on the background. The search rows' % change is small text, so this matters.
-- **Decision needed before implementing.** Either change the light values, or keep them for large and
-  graphical uses (chart candles, focus rings, ▲/▼ icons) and use a darker variant for text. The nearest
-  passing shades:
-
-  | Light token | Spec | Darkest change that passes 4.5:1 on both | Ratios (bg / surface) |
-  |---|---|---|---|
-  | accent | `#B07A12` | `#95670F` | 4.67 / 4.97 |
-  | gain | `#0E9B6A` | `#0B8057` | 4.66 / 4.95 |
-  | loss | `#D23A48` | `#CD3846` | 4.64 / 4.94 |
-
+- **Both themes pass AA for normal text** with the values above.
+- **Decided 2026-12-18 (option A):** the original light values (accent `#B07A12` 3.50:1, gain `#0E9B6A`
+  3.34:1, loss `#D23A48` 4.45:1 on the background) failed AA for normal text. They were replaced everywhere
+  by the nearest passing shades, rather than keeping two variants per color. Dark is unchanged.
 - Border is decorative, so it's exempt. Focus indicators must not rely on it: use the accent, which
   passes 3:1 in both themes.
 

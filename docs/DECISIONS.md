@@ -35,3 +35,6 @@ One line per decision: date, what, why.
 - 2026-12-16: The company page streams inside Suspense (Next 16 Cache Components), so an unknown ticker renders the not-found UI with HTTP 200 + noindex rather than a 404 status. Accepted trade-off.
 - 2026-12-16: The chart fetches the 2Y series once and slices 1M/6M/1Y client-side. lightweight-charts v5 (Apache-2.0) keeps its required TradingView attribution logo on.
 - 2026-12-16: Collect workflows run `alembic upgrade head` before collecting, so the prod schema follows main. They skip with a warning, instead of failing, until repo secrets are set.
+- 2026-12-18: Design pass, light theme: accent #95670F, gain #0B8057, loss #CD3846 (nearest shades passing WCAG AA 4.5:1) replace the spec's light values everywhere, instead of separate text/graphic variants.
+- 2026-12-18: Theme switching uses a ~10-line inline head script + localStorage (`atlas-theme`) instead of next-themes: no dependency, no flash, server render defaults to dark.
+- 2026-12-18: Search results carry split-adjusted `last_close` and `change_pct` from each ticker's two latest bars (one extra window-function query), so a split between the days never reads as a crash.
