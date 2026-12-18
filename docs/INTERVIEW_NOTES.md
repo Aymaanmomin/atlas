@@ -126,3 +126,48 @@ keyboard-navigable search box, a company page with tabs, and a candlestick + vol
   resume, idempotent re-run, dry run.
 - API endpoints are tested on SQLite and Postgres, including LIKE-wildcard escaping in search and a
   rename keeping chart history. The web side has keyboard-navigation tests for the ARIA combobox.
+
+## Design pass: themes, search rows, critique-driven fixes
+
+**What I built:** a central token system with a dark default and a light theme, a theme toggle with no
+flash, theme-aware charts, search rows showing split-adjusted daily % change, a landing page, and
+docs/DESIGN.md. Then I ran a structured design critique and fixed its top findings.
+
+**Accessibility as a hard constraint**
+- I computed WCAG contrast for the palette before building. Three of the proposed light-theme colors
+  failed AA for normal text (gold 3.5:1, green 3.3:1, red 4.45:1). I replaced them with the nearest
+  shades that pass 4.5:1, instead of keeping separate "text" and "graphic" variants.
+- I re-checked against every surface, not just the page background. The selected-row tint pushed
+  green/red text back below 4.5:1, so I lightened the tint. The gold outline was 2.8:1 at 70% opacity, so
+  I made it full strength. Measure the real combinations, not the palette in isolation.
+- Gains and losses are never shown by color alone: ▲/▼ plus a screen-reader word ("down 3.56%").
+
+**Theme switching without a flash (and without a dependency)**
+- A tiny inline script in `<head>` runs before first paint: a remembered choice wins, otherwise the
+  system setting, otherwise dark. The server always renders dark, and `suppressHydrationWarning` covers
+  the class difference.
+- The toggle reads the theme with `useSyncExternalStore` over a MutationObserver on `<html>`, so every
+  component (the chart included) re-renders on a switch. The chart reads its colors from the same CSS
+  variables, so there's one source of truth for both themes.
+
+**Data honesty in the UI**
+- Daily % change is split-adjusted on the server, using the same `split_adjust()` as the chart, so a
+  split between the last two days doesn't show as a −90% crash. One window-function query
+  (`row_number() over (partition by ticker …) <= 2`) fetches the two latest bars for all results.
+- Every number carries its timing: "Close, Dec 15, 2026 · end-of-day, not real-time" on the headline,
+  the chart, the search footer and the home page.
+
+**Critique-driven fixes**
+- Two independent reviews (heuristic design review + automated detector), 23/40 before fixes.
+- **Search ranking bug:** "NV" opened NVR instead of NVDA. Ties now go to the higher latest-day dollar
+  volume (close × volume), a free proxy for market cap, since we don't pay for fundamentals.
+- **Chart:** volume moved to its own pane because it read as price next to the price axis. I added a
+  crosshair legend (OHLC, change, volume). A stray "3" on the axis was the library labelling a day tick;
+  a custom tick formatter fixed it.
+- Added empty and error states to search. One shared "selected" style replaced three inconsistent ones.
+
+**Testing and verification**
+- Unit tests: theme resolution, the no-flash script, toggle persistence, the % change formatter, and
+  search states. API tests include a split between the last two bars. Playwright screenshots of both
+  themes at desktop and mobile sizes caught a tab-overflow bug the tests missed. The production build
+  caught a Suspense requirement that the dev server didn't.
