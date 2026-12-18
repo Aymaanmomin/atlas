@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { SearchBox } from "@/components/search-box";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteHeader() {
   return (
@@ -10,6 +11,7 @@ export function SiteHeader() {
           Atlas
         </Link>
         <SearchBox className="ml-auto" />
+        <ThemeToggle />
       </div>
     </header>
   );

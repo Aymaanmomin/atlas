@@ -24,6 +24,10 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
+  --color-chart-grid: var(--chart-grid);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -48,78 +52,91 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Atlas design tokens. Palette and contrast ratios: docs/DESIGN.md.
+ * Light lives in :root, dark in .dark (the default; see the head script in layout.tsx).
+ * Brand gold (--brand, --ring) is for focus, selection and the brand mark only, never for data.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --background: #f6f8fb;
+  --foreground: #0e1626;
+  --card: #ffffff;
+  --card-foreground: #0e1626;
+  --popover: #ffffff;
+  --popover-foreground: #0e1626;
+  --primary: #0e1626;
+  --primary-foreground: #f6f8fb;
+  --secondary: #eef2f7;
+  --secondary-foreground: #0e1626;
+  --muted: #eef2f7;
+  --muted-foreground: #5b6577;
+  --accent: #eef2f7;
+  --accent-foreground: #0e1626;
+  --destructive: #cd3846;
+  --border: #e2e7ef;
+  --input: #e2e7ef;
+  --ring: #95670f;
+  --brand: #95670f;
+  --gain: #0b8057;
+  --loss: #cd3846;
+  --chart-grid: #edf1f6;
+  --chart-1: #0b8057;
+  --chart-2: #cd3846;
+  --chart-3: #5b6577;
+  --chart-4: #95670f;
+  --chart-5: #0e1626;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0e1626;
+  --sidebar-primary: #0e1626;
+  --sidebar-primary-foreground: #f6f8fb;
+  --sidebar-accent: #eef2f7;
+  --sidebar-accent-foreground: #0e1626;
+  --sidebar-border: #e2e7ef;
+  --sidebar-ring: #95670f;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0b1220;
+  --foreground: #e8edf5;
+  --card: #131c2e;
+  --card-foreground: #e8edf5;
+  --popover: #131c2e;
+  --popover-foreground: #e8edf5;
+  --primary: #e8edf5;
+  --primary-foreground: #0b1220;
+  --secondary: #1a2539;
+  --secondary-foreground: #e8edf5;
+  --muted: #1a2539;
+  --muted-foreground: #8a97ad;
+  --accent: #1a2539;
+  --accent-foreground: #e8edf5;
+  --destructive: #f0616d;
+  --border: #23304a;
+  --input: #23304a;
+  --ring: #f2b84b;
+  --brand: #f2b84b;
+  --gain: #22c38e;
+  --loss: #f0616d;
+  --chart-grid: #182237;
+  --chart-1: #22c38e;
+  --chart-2: #f0616d;
+  --chart-3: #8a97ad;
+  --chart-4: #f2b84b;
+  --chart-5: #e8edf5;
+  --sidebar: #131c2e;
+  --sidebar-foreground: #e8edf5;
+  --sidebar-primary: #e8edf5;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: #1a2539;
+  --sidebar-accent-foreground: #e8edf5;
+  --sidebar-border: #23304a;
+  --sidebar-ring: #f2b84b;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;

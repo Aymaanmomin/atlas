@@ -11,13 +11,26 @@ import {
 } from "lightweight-charts";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useTheme } from "@/components/theme-toggle";
 import type { PriceBar } from "@/lib/api";
 import { asOfLabel } from "@/lib/format";
 import { RANGES, sliceRange, type Range } from "@/lib/ranges";
 import { cn } from "@/lib/utils";
 
-const UP = "#26a69a";
-const DOWN = "#ef5350";
+type ChartColors = { up: string; down: string; text: string; grid: string; border: string };
+
+/** Chart colors come from the theme tokens in globals.css, so both themes stay in one place. */
+function readChartColors(): ChartColors {
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  return {
+    up: v("--gain"),
+    down: v("--loss"),
+    text: v("--muted-foreground"),
+    grid: v("--chart-grid"),
+    border: v("--border"),
+  };
+}
 
 const toTime = (iso: string) => (Date.parse(`${iso}T00:00:00Z`) / 1000) as UTCTimestamp;
 
@@ -36,21 +49,12 @@ export function PriceChart({ bars, asOf }: { bars: PriceBar[]; asOf: string | nu
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
-        textColor: "#a1a1aa",
         attributionLogo: true,
+        fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
       },
-      grid: { vertLines: { color: "#27272a" }, horzLines: { color: "#27272a" } },
-      rightPriceScale: { borderColor: "#3f3f46" },
-      timeScale: { borderColor: "#3f3f46" },
       crosshair: { mode: 0 },
     });
-    candles.current = c.addSeries(CandlestickSeries, {
-      upColor: UP,
-      downColor: DOWN,
-      wickUpColor: UP,
-      wickDownColor: DOWN,
-      borderVisible: false,
-    });
+    candles.current = c.addSeries(CandlestickSeries, { borderVisible: false });
     // Candles use the top 75%; volume (its own scale) the bottom 20%.
     candles.current.priceScale().applyOptions({ scaleMargins: { top: 0.05, bottom: 0.25 } });
     volume.current = c.addSeries(HistogramSeries, {
@@ -67,19 +71,44 @@ export function PriceChart({ bars, asOf }: { bars: PriceBar[]; asOf: string | nu
     };
   }, []);
 
+  // Re-read the tokens whenever the theme flips, so the chart recolors on an open page.
+  const theme = useTheme();
+  const [colors, setColors] = useState<ChartColors | null>(null);
+  useEffect(() => {
+    const next = readChartColors();
+    setColors(next); // eslint-disable-line react-hooks/set-state-in-effect -- CSS vars are only readable after paint
+    chart.current?.applyOptions({
+      layout: { textColor: next.text },
+      grid: { vertLines: { color: next.grid }, horzLines: { color: next.grid } },
+      rightPriceScale: { borderColor: next.border },
+      timeScale: { borderColor: next.border },
+    });
+    candles.current?.applyOptions({
+      upColor: next.up,
+      downColor: next.down,
+      wickUpColor: next.up,
+      wickDownColor: next.down,
+    });
+  }, [theme]);
+
   useEffect(() => {
     candles.current?.setData(
       visible.map((b) => ({ time: toTime(b.date), open: b.open, high: b.high, low: b.low, close: b.close })),
     );
+    chart.current?.timeScale().fitContent();
+  }, [visible]);
+
+  useEffect(() => {
+    if (!colors) return;
     volume.current?.setData(
       visible.map((b) => ({
         time: toTime(b.date),
         value: b.volume,
-        color: b.close >= b.open ? `${UP}66` : `${DOWN}66`,
+        // 40% alpha: volume stays secondary to the candles
+        color: `${b.close >= b.open ? colors.up : colors.down}66`,
       })),
     );
-    chart.current?.timeScale().fitContent();
-  }, [visible]);
+  }, [visible, colors]);
 
   return (
     <div className="flex flex-col gap-3">

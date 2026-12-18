@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -19,14 +20,19 @@ export const metadata: Metadata = {
   description: "Financial intelligence for the S&P 500.",
 };
 
-// Dark mode first: the `dark` class is always on; a light theme can be added later.
+// Dark is the server-rendered default. The inline head script applies a remembered choice or the
+// system setting before first paint, hence suppressHydrationWarning on <html>.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       style={{ colorScheme: "dark" }}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <SiteHeader />
         {children}
