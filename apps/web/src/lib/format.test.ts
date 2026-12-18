@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { asOfLabel, formatCik, formatTradeDate } from "@/lib/format";
+import { asOfLabel, formatChange, formatCik, formatTradeDate } from "@/lib/format";
 
 describe("format", () => {
   it("formats trade dates without timezone drift", () => {
@@ -15,5 +15,17 @@ describe("format", () => {
 
   it("pads CIKs to 10 digits", () => {
     expect(formatCik(320193)).toBe("0000320193");
+  });
+});
+
+describe("formatChange", () => {
+  it("pairs gains and losses with arrows", () => {
+    expect(formatChange(1.234)).toEqual({ arrow: "▲", value: "1.23%", tone: "gain", spoken: "up 1.23%" });
+    expect(formatChange(-0.456)).toEqual({ arrow: "▼", value: "0.46%", tone: "loss", spoken: "down 0.46%" });
+  });
+
+  it("treats zero (after rounding) as flat and null as unknown", () => {
+    expect(formatChange(0.001).tone).toBe("flat");
+    expect(formatChange(null)).toMatchObject({ value: "—", tone: "none" });
   });
 });

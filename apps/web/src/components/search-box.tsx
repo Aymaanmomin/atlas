@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import type { SearchResult } from "@/lib/api";
+import { formatChange } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const DEBOUNCE_MS = 150;
@@ -85,6 +86,7 @@ export function SearchBox({ className, autoFocus }: { className?: string; autoFo
         aria-controls={listId}
         aria-activedescendant={expanded ? optionId(active) : undefined}
         placeholder="Search ticker or company…"
+        className="uppercase placeholder:normal-case"
         autoComplete="off"
         spellCheck={false}
         autoFocus={autoFocus}
@@ -108,8 +110,9 @@ export function SearchBox({ className, autoFocus }: { className?: string; autoFo
               role="option"
               aria-selected={i === active}
               className={cn(
-                "flex cursor-pointer items-baseline gap-3 rounded-md px-2 py-1.5",
-                i === active && "bg-accent text-accent-foreground",
+                "relative flex cursor-pointer items-baseline gap-3 rounded-md py-1.5 pr-2 pl-3",
+                i === active &&
+                  "bg-accent text-accent-foreground before:absolute before:inset-y-1.5 before:left-0.5 before:w-0.5 before:rounded-full before:bg-brand",
               )}
               onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => {
@@ -118,12 +121,32 @@ export function SearchBox({ className, autoFocus }: { className?: string; autoFo
               }}
             >
               <span className="w-14 shrink-0 font-mono font-medium">{r.ticker}</span>
-              <span className="truncate">{r.name}</span>
-              <span className="ml-auto shrink-0 text-xs text-muted-foreground">{r.sector}</span>
+              <span className="min-w-0 flex-1 truncate">{r.name}</span>
+              <ChangeCell pct={r.change_pct} />
             </li>
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function ChangeCell({ pct }: { pct: number | null | undefined }) {
+  const c = formatChange(pct);
+  return (
+    <span
+      className={cn(
+        "ml-auto shrink-0 text-xs font-medium tabular-nums",
+        c.tone === "gain" && "text-gain",
+        c.tone === "loss" && "text-loss",
+        (c.tone === "flat" || c.tone === "none") && "text-muted-foreground",
+      )}
+    >
+      <span aria-hidden>
+        {c.arrow && `${c.arrow} `}
+        {c.value}
+      </span>
+      <span className="sr-only">{c.spoken}</span>
+    </span>
   );
 }

@@ -8,8 +8,8 @@ const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const RESULTS = [
-  { ticker: "NVDA", cik: 1045810, name: "Nvidia", sector: "Information Technology" },
-  { ticker: "NVR", cik: 906163, name: "NVR, Inc.", sector: "Consumer Discretionary" },
+  { ticker: "NVDA", cik: 1045810, name: "Nvidia", sector: "Information Technology", last_close: 119.22, change_pct: 2.5 },
+  { ticker: "NVR", cik: 906163, name: "NVR, Inc.", sector: "Consumer Discretionary", last_close: 7000, change_pct: -1.25 },
 ];
 
 beforeEach(() => {
@@ -35,6 +35,18 @@ describe("SearchBox", () => {
     await typeQuery("nv");
     expect(screen.getAllByRole("option")).toHaveLength(2);
     expect(vi.mocked(fetch).mock.calls.at(-1)?.[0]).toBe("/api/search?q=nv");
+  });
+
+  it("shows uppercase input and each row's daily change with an arrow", async () => {
+    render(<SearchBox />);
+    const { input } = await typeQuery("nv");
+    expect(input).toHaveValue("nv"); // value as typed; only the display is uppercase
+    expect(input).toHaveClass("uppercase");
+    const [nvda, nvr] = screen.getAllByRole("option");
+    expect(nvda).toHaveTextContent("▲ 2.50%");
+    expect(nvda).toHaveTextContent("up 2.50%");
+    expect(nvr).toHaveTextContent("▼ 1.25%");
+    expect(nvr.querySelector(".text-loss")).not.toBeNull();
   });
 
   it("moves with arrow keys (wrapping) and opens the active result on Enter", async () => {
