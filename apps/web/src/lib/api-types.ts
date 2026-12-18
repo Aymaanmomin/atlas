@@ -68,7 +68,7 @@ export interface paths {
         /**
          * Search
          * @description Current S&P 500 securities by ticker or company name. Exact ticker first, then ticker
-         *     prefix, then name matches.
+         *     prefix, then name matches. Each result carries its latest close and daily % change.
          */
         get: operations["search_api_v1_search_get"];
         put?: never;
@@ -184,8 +184,18 @@ export interface components {
         };
         /** SearchResult */
         SearchResult: {
+            /**
+             * Change Pct
+             * @description Percent change from the previous close to the latest, split-adjusted; null with fewer than two bars
+             */
+            change_pct?: number | null;
             /** Cik */
             cik: number;
+            /**
+             * Last Close
+             * @description Latest end-of-day close, split-adjusted; null without bars
+             */
+            last_close?: number | null;
             /** Name */
             name: string;
             /** Sector */

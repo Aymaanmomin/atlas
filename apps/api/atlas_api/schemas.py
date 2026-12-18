@@ -13,6 +13,14 @@ class SearchResult(BaseModel):
     cik: int
     name: str
     sector: str | None
+    last_close: float | None = Field(
+        default=None, description="Latest end-of-day close, split-adjusted; null without bars"
+    )
+    change_pct: float | None = Field(
+        default=None,
+        description="Percent change from the previous close to the latest, split-adjusted; "
+        "null with fewer than two bars",
+    )
 
 
 class CompanyDetail(BaseModel):

@@ -254,9 +254,33 @@
       },
       "SearchResult": {
         "properties": {
+          "change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Percent change from the previous close to the latest, split-adjusted; null with fewer than two bars",
+            "title": "Change Pct"
+          },
           "cik": {
             "title": "Cik",
             "type": "integer"
+          },
+          "last_close": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest end-of-day close, split-adjusted; null without bars",
+            "title": "Last Close"
           },
           "name": {
             "title": "Name",
@@ -466,7 +490,7 @@
     },
     "/api/v1/search": {
       "get": {
-        "description": "Current S&P 500 securities by ticker or company name. Exact ticker first, then ticker\nprefix, then name matches.",
+        "description": "Current S&P 500 securities by ticker or company name. Exact ticker first, then ticker\nprefix, then name matches. Each result carries its latest close and daily % change.",
         "operationId": "search_api_v1_search_get",
         "parameters": [
           {

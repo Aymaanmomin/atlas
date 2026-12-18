@@ -1,15 +1,58 @@
+from collections import defaultdict
+from collections.abc import Sequence
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
-from atlas_api.db import Company, Sp500Membership
+from atlas_api.db import Company, DailyPrice, Sp500Membership, StockSplit
 from atlas_api.db.session import get_db
+from atlas_api.prices import RawBar, SplitEvent, split_adjust
 from atlas_api.routes.caching import cache_eod
 from atlas_api.schemas import SearchResult
 
 router = APIRouter(tags=["companies"])
+
+
+TWO_DP = Decimal("0.01")
+
+
+def _latest_moves(db: Session, tickers: Sequence[str]) -> dict[str, tuple[Decimal, Decimal | None]]:
+    """Latest close and % change vs the previous bar for each ticker, split-adjusted so a split
+    between the two days doesn't read as a crash. One query for the two newest bars per ticker."""
+    if not tickers:
+        return {}
+    row_no = (
+        func.row_number()
+        .over(partition_by=DailyPrice.ticker, order_by=DailyPrice.trade_date.desc())
+        .label("row_no")
+    )
+    latest = (
+        select(DailyPrice.ticker, DailyPrice.trade_date, DailyPrice.close, row_no)
+        .where(DailyPrice.ticker.in_(tickers))
+        .subquery()
+    )
+    bars: dict[str, list[RawBar]] = defaultdict(list)
+    for ticker, day, close, _ in db.execute(
+        select(latest).where(latest.c.row_no <= 2).order_by(latest.c.ticker, latest.c.trade_date)
+    ):
+        bars[ticker].append(RawBar(day, close, close, close, close, 0))
+    splits: dict[str, list[SplitEvent]] = defaultdict(list)
+    for sp in db.scalars(select(StockSplit).where(StockSplit.ticker.in_(list(bars)))):
+        splits[sp.ticker].append(SplitEvent(sp.execution_date, sp.split_from, sp.split_to))
+
+    out: dict[str, tuple[Decimal, Decimal | None]] = {}
+    for ticker, raw in bars.items():
+        adjusted = split_adjust(raw, splits[ticker])
+        last = adjusted[-1].close
+        change = None
+        if len(adjusted) == 2 and adjusted[0].close > 0:
+            prev = adjusted[0].close
+            change = ((last - prev) / prev * 100).quantize(TWO_DP, rounding=ROUND_HALF_UP)
+        out[ticker] = (last, change)
+    return out
 
 
 def _like_escape(text: str) -> str:
@@ -24,7 +67,7 @@ def search(
     limit: Annotated[int, Query(ge=1, le=25)] = 10,
 ) -> list[SearchResult]:
     """Current S&P 500 securities by ticker or company name. Exact ticker first, then ticker
-    prefix, then name matches."""
+    prefix, then name matches. Each result carries its latest close and daily % change."""
     cache_eod(response)
     term = q.strip()
     if not term:
@@ -50,4 +93,19 @@ def search(
         .order_by(rank, func.length(Sp500Membership.ticker), Sp500Membership.ticker)
         .limit(limit)
     )
-    return [SearchResult(ticker=t, cik=c, name=n, sector=s) for t, c, n, s in rows]
+    found = list(rows)
+    moves = _latest_moves(db, [t for t, *_ in found])
+    results = []
+    for t, c, n, s in found:
+        last, change = moves.get(t, (None, None))
+        results.append(
+            SearchResult(
+                ticker=t,
+                cik=c,
+                name=n,
+                sector=s,
+                last_close=None if last is None else float(last),
+                change_pct=None if change is None else float(change),
+            )
+        )
+    return results

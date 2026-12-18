@@ -33,7 +33,24 @@ def test_search_validates_and_caches(client: TestClient) -> None:
         "cik": 1045810,
         "name": "Nvidia",
         "sector": "Information Technology",
+        "last_close": 100.0,
+        "change_pct": 0.0,
     }
+
+
+def moves(client: TestClient, q: str) -> dict[str, tuple[float | None, float | None]]:
+    rows = client.get("/api/v1/search", params={"q": q}).json()
+    return {r["ticker"]: (r["last_close"], r["change_pct"]) for r in rows}
+
+
+def test_search_daily_change_is_split_adjusted(client: TestClient) -> None:
+    # GOOGL went $400 -> $210 raw across a 1->2 split: +5%, not -47.5%.
+    assert moves(client, "googl")["GOOGL"] == (210.0, 5.0)
+
+
+def test_search_daily_change_null_without_two_bars(client: TestClient) -> None:
+    assert moves(client, "brk")["BRK.B"] == (500.0, None)  # one bar
+    assert moves(client, "goog")["GOOG"] == (None, None)  # no bars
 
 
 def test_company_detail(client: TestClient) -> None:

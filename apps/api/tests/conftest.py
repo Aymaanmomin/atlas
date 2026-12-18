@@ -156,6 +156,21 @@ def seed(s: Session) -> None:
             **common,
         )
     )
+    # GOOGL: raw $400 -> $210 across a 1->2 split on the latest day: a +5% day, not a crash.
+    s.add_all(_bars("GOOGL", 1652044, date(2026, 12, 14), date(2026, 12, 14), "400", doc.id))
+    s.add_all(_bars("GOOGL", 1652044, AS_OF, AS_OF, "210", doc.id))
+    s.add(
+        StockSplit(
+            ticker="GOOGL",
+            execution_date=AS_OF,
+            split_from=Decimal(1),
+            split_to=Decimal(2),
+            adjustment_type="forward_split",
+            **common,
+        )
+    )
+    # BRK.B: a single bar, so there is no previous close to compare with.
+    s.add_all(_bars("BRK.B", 1067983, AS_OF, AS_OF, "500", doc.id))
     s.add_all(_bars("OLDT", 1326380, date(2026, 11, 2), date(2026, 11, 30), "20", doc.id))
     s.add_all(_bars("NEWT", 1326380, date(2026, 12, 1), AS_OF, "21", doc.id))
     s.commit()
