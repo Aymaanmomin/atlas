@@ -8,8 +8,8 @@ const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const RESULTS = [
-  { ticker: "NVDA", cik: 1045810, name: "Nvidia", sector: "Information Technology", last_close: 119.22, change_pct: 2.5 },
-  { ticker: "NVR", cik: 906163, name: "NVR, Inc.", sector: "Consumer Discretionary", last_close: 7000, change_pct: -1.25 },
+  { ticker: "NVDA", cik: 1045810, name: "Nvidia", sector: "Information Technology", last_date: "2026-12-15", last_close: 119.22, change_pct: 2.5 },
+  { ticker: "NVR", cik: 906163, name: "NVR, Inc.", sector: "Consumer Discretionary", last_date: "2026-12-15", last_close: 7000, change_pct: -1.25 },
 ];
 
 beforeEach(() => {
@@ -47,6 +47,20 @@ describe("SearchBox", () => {
     expect(nvda).toHaveTextContent("up 2.50%");
     expect(nvr).toHaveTextContent("▼ 1.25%");
     expect(nvr.querySelector(".text-loss")).not.toBeNull();
+    expect(screen.getByText(/daily change to the close of dec 15, 2026/i)).toBeInTheDocument();
+  });
+
+  it("says so when nothing matches, and when search fails", async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetch).mockResolvedValueOnce(new Response("[]", { status: 200 }));
+    render(<SearchBox />);
+    const input = screen.getByRole("combobox", { name: /search s&p 500 companies/i });
+    await user.type(input, "zz");
+    expect(await screen.findByRole("status")).toHaveTextContent("No S&P 500 company matches “zz”.");
+
+    vi.mocked(fetch).mockResolvedValue(new Response("oops", { status: 502 }));
+    await user.type(input, "z");
+    expect(await screen.findByText(/search is unavailable/i)).toBeInTheDocument();
   });
 
   it("moves with arrow keys (wrapping) and opens the active result on Enter", async () => {

@@ -282,6 +282,19 @@
             "description": "Latest end-of-day close, split-adjusted; null without bars",
             "title": "Last Close"
           },
+          "last_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Trade date of last_close",
+            "title": "Last Date"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -490,7 +503,7 @@
     },
     "/api/v1/search": {
       "get": {
-        "description": "Current S&P 500 securities by ticker or company name. Exact ticker first, then ticker\nprefix, then name matches. Each result carries its latest close and daily % change.",
+        "description": "Current S&P 500 securities by ticker or company name. Exact ticker first, then ticker\nprefix, then name matches; ties go to the most traded security. Each result carries its latest\nclose and daily % change.",
         "operationId": "search_api_v1_search_get",
         "parameters": [
           {

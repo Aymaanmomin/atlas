@@ -1,10 +1,11 @@
 from collections import defaultdict
 from collections.abc import Sequence
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
 from atlas_api.db import Company, DailyPrice, Sp500Membership, StockSplit
@@ -19,7 +20,9 @@ router = APIRouter(tags=["companies"])
 TWO_DP = Decimal("0.01")
 
 
-def _latest_moves(db: Session, tickers: Sequence[str]) -> dict[str, tuple[Decimal, Decimal | None]]:
+def _latest_moves(
+    db: Session, tickers: Sequence[str]
+) -> dict[str, tuple[date, Decimal, Decimal | None]]:
     """Latest close and % change vs the previous bar for each ticker, split-adjusted so a split
     between the two days doesn't read as a crash. One query for the two newest bars per ticker."""
     if not tickers:
@@ -43,7 +46,7 @@ def _latest_moves(db: Session, tickers: Sequence[str]) -> dict[str, tuple[Decima
     for sp in db.scalars(select(StockSplit).where(StockSplit.ticker.in_(list(bars)))):
         splits[sp.ticker].append(SplitEvent(sp.execution_date, sp.split_from, sp.split_to))
 
-    out: dict[str, tuple[Decimal, Decimal | None]] = {}
+    out: dict[str, tuple[date, Decimal, Decimal | None]] = {}
     for ticker, raw in bars.items():
         adjusted = split_adjust(raw, splits[ticker])
         last = adjusted[-1].close
@@ -51,7 +54,7 @@ def _latest_moves(db: Session, tickers: Sequence[str]) -> dict[str, tuple[Decima
         if len(adjusted) == 2 and adjusted[0].close > 0:
             prev = adjusted[0].close
             change = ((last - prev) / prev * 100).quantize(TWO_DP, rounding=ROUND_HALF_UP)
-        out[ticker] = (last, change)
+        out[ticker] = (adjusted[-1].trade_date, last, change)
     return out
 
 
@@ -67,7 +70,8 @@ def search(
     limit: Annotated[int, Query(ge=1, le=25)] = 10,
 ) -> list[SearchResult]:
     """Current S&P 500 securities by ticker or company name. Exact ticker first, then ticker
-    prefix, then name matches. Each result carries its latest close and daily % change."""
+    prefix, then name matches; ties go to the most traded security. Each result carries its latest
+    close and daily % change."""
     cache_eod(response)
     term = q.strip()
     if not term:
@@ -80,9 +84,20 @@ def search(
         (Sp500Membership.ticker.like(ticker_prefix, escape="\\"), 1),
         else_=2,
     )
+    # Within a rank, the most traded security (latest day's dollar volume) comes first, so "nv"
+    # puts NVDA before NVR. Securities without a bar that day sort after those with one.
+    latest_day = select(func.max(DailyPrice.trade_date)).scalar_subquery()
+    dollar_volume = DailyPrice.close * DailyPrice.volume
     rows = db.execute(
         select(Sp500Membership.ticker, Company.cik, Company.name, Company.sector)
         .join(Company, Company.cik == Sp500Membership.company_cik)
+        .outerjoin(
+            DailyPrice,
+            and_(
+                DailyPrice.ticker == Sp500Membership.ticker,
+                DailyPrice.trade_date == latest_day,
+            ),
+        )
         .where(
             Sp500Membership.removed_date.is_(None),
             or_(
@@ -90,20 +105,26 @@ def search(
                 func.lower(Company.name).like(name_contains, escape="\\"),
             ),
         )
-        .order_by(rank, func.length(Sp500Membership.ticker), Sp500Membership.ticker)
+        .order_by(
+            rank,
+            dollar_volume.desc().nulls_last(),
+            func.length(Sp500Membership.ticker),
+            Sp500Membership.ticker,
+        )
         .limit(limit)
     )
     found = list(rows)
     moves = _latest_moves(db, [t for t, *_ in found])
     results = []
     for t, c, n, s in found:
-        last, change = moves.get(t, (None, None))
+        day, last, change = moves.get(t, (None, None, None))
         results.append(
             SearchResult(
                 ticker=t,
                 cik=c,
                 name=n,
                 sector=s,
+                last_date=day,
                 last_close=None if last is None else float(last),
                 change_pct=None if change is None else float(change),
             )

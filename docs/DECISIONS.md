@@ -38,3 +38,6 @@ One line per decision: date, what, why.
 - 2026-12-18: Design pass, light theme: accent #95670F, gain #0B8057, loss #CD3846 (nearest shades passing WCAG AA 4.5:1) replace the spec's light values everywhere, instead of separate text/graphic variants.
 - 2026-12-18: Theme switching uses a ~10-line inline head script + localStorage (`atlas-theme`) instead of next-themes: no dependency, no flash, server render defaults to dark.
 - 2026-12-18: Search results carry split-adjusted `last_close` and `change_pct` from each ticker's two latest bars (one extra window-function query), so a split between the days never reads as a crash.
+- 2026-12-18: Search ties within a rank go to the security with the larger latest-day dollar volume (close × volume), a free liquidity proxy for market cap, so "nv" opens NVDA before NVR.
+- 2026-12-18: Volume moved to its own chart pane (lightweight-charts v5 panes), so volume bars never sit next to price-axis labels; a crosshair legend shows date/OHLC/change/volume.
+- 2026-12-18: One "selected" treatment (tint + gold inset ring, `SELECTED` in src/lib/ui.ts) for search rows, range buttons and tabs; no side-stripe accents.

@@ -5,19 +5,31 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import type { SearchResult } from "@/lib/api";
-import { formatChange } from "@/lib/format";
+import { formatChange, formatTradeDate } from "@/lib/format";
+import { SELECTED } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 const DEBOUNCE_MS = 150;
 
 /** Accessible combobox: type to search, ↑/↓ to move, Enter to open, Esc to close. */
-export function SearchBox({ className, autoFocus }: { className?: string; autoFocus?: boolean }) {
+export function SearchBox({
+  className,
+  autoFocus,
+}: {
+  className?: string;
+  autoFocus?: boolean;
+}) {
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
   const [fetched, setFetched] = useState<SearchResult[]>([]);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  // Which query the last response answered, and whether it failed: drives the empty/error rows.
+  const [settled, setSettled] = useState<{ q: string; failed: boolean }>({
+    q: "",
+    failed: false,
+  });
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -29,12 +41,16 @@ export function SearchBox({ className, autoFocus }: { className?: string; autoFo
         const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, {
           signal: controller.signal,
         });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error(`search ${res.status}`);
         setFetched((await res.json()) as SearchResult[]);
+        setSettled({ q, failed: false });
         setActive(0);
         setOpen(true);
       } catch {
-        // aborted by a newer keystroke, or offline: keep the previous results
+        if (controller.signal.aborted) return; // a newer keystroke took over
+        setFetched([]);
+        setSettled({ q, failed: true });
+        setOpen(true);
       }
     }, DEBOUNCE_MS);
     return () => {
@@ -44,7 +60,22 @@ export function SearchBox({ className, autoFocus }: { className?: string; autoFo
   }, [query]);
 
   // Derived, not stored: an empty query shows nothing without an extra state update.
-  const results = query.trim() ? fetched : [];
+  const q = query.trim();
+  const results = q ? fetched : [];
+  const answered = q !== "" && settled.q === q;
+  const message = !answered
+    ? null
+    : settled.failed
+      ? "Search is unavailable right now. Try again in a moment."
+      : results.length === 0
+        ? `No S&P 500 company matches “${q}”.`
+        : null;
+  // Daily change is end-of-day: say which close it is.
+  const closeDate = results.reduce<string | null>(
+    (latest, r) =>
+      r.last_date && (!latest || r.last_date > latest) ? r.last_date : latest,
+    null,
+  );
 
   function go(result: SearchResult | undefined) {
     if (!result) return;
@@ -96,36 +127,53 @@ export function SearchBox({ className, autoFocus }: { className?: string; autoFo
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 100)}
       />
-      {expanded && (
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label="Search results"
-          className="absolute z-50 mt-1 max-h-80 w-full overflow-auto rounded-lg bg-popover p-1 text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10"
+      {open && message && (
+        <p
+          role="status"
+          className="absolute z-50 mt-1 w-full rounded-lg bg-popover px-3 py-2.5 text-sm text-muted-foreground shadow-lg ring-1 ring-border"
         >
-          {results.map((r, i) => (
-            <li
-              key={r.ticker}
-              id={optionId(i)}
-              role="option"
-              aria-selected={i === active}
-              className={cn(
-                "relative flex cursor-pointer items-baseline gap-3 rounded-md py-1.5 pr-2 pl-3",
-                i === active &&
-                  "bg-accent text-accent-foreground before:absolute before:inset-y-1.5 before:left-0.5 before:w-0.5 before:rounded-full before:bg-brand",
-              )}
-              onMouseEnter={() => setActive(i)}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                go(r);
-              }}
-            >
-              <span className="w-14 shrink-0 font-mono font-medium">{r.ticker}</span>
-              <span className="min-w-0 flex-1 truncate">{r.name}</span>
-              <ChangeCell pct={r.change_pct} />
-            </li>
-          ))}
-        </ul>
+          {message}
+        </p>
+      )}
+      {expanded && (
+        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-lg bg-popover text-sm text-popover-foreground shadow-lg ring-1 ring-border">
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label="Search results"
+            className="max-h-80 overflow-auto p-1"
+          >
+            {results.map((r, i) => (
+              <li
+                key={r.ticker}
+                id={optionId(i)}
+                role="option"
+                aria-selected={i === active}
+                className={cn(
+                  "flex cursor-pointer items-baseline gap-3 rounded-md px-2.5 py-1.5",
+                  i === active && SELECTED,
+                )}
+                onMouseEnter={() => setActive(i)}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  go(r);
+                }}
+              >
+                <span className="w-14 shrink-0 font-mono font-medium">
+                  {r.ticker}
+                </span>
+                <span className="min-w-0 flex-1 truncate">{r.name}</span>
+                <ChangeCell pct={r.change_pct} />
+              </li>
+            ))}
+          </ul>
+          {closeDate && (
+            <p className="border-t border-border px-3 py-1.5 text-xs text-muted-foreground">
+              Daily change to the close of {formatTradeDate(closeDate)} · not
+              real-time
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

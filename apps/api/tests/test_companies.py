@@ -12,7 +12,9 @@ def tickers(client: TestClient, q: str) -> list[str]:
 def test_search_ranks_exact_ticker_then_prefix_then_name(client: TestClient) -> None:
     assert tickers(client, "goog") == ["GOOG", "GOOGL"]
     assert tickers(client, "nv")[0] == "NVDA"
-    assert tickers(client, "alphabet") == ["GOOG", "GOOGL"]
+    # Same rank: larger latest dollar volume first (GOOGL has a bar, GOOG none).
+    assert tickers(client, "goo") == ["GOOGL", "GOOG"]
+    assert tickers(client, "alphabet") == ["GOOGL", "GOOG"]
     assert tickers(client, "berk") == ["BRK.B"]
 
 
@@ -33,6 +35,7 @@ def test_search_validates_and_caches(client: TestClient) -> None:
         "cik": 1045810,
         "name": "Nvidia",
         "sector": "Information Technology",
+        "last_date": "2026-12-15",
         "last_close": 100.0,
         "change_pct": 0.0,
     }

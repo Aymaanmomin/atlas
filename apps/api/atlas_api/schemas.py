@@ -13,6 +13,7 @@ class SearchResult(BaseModel):
     cik: int
     name: str
     sector: str | None
+    last_date: date | None = Field(default=None, description="Trade date of last_close")
     last_close: float | None = Field(
         default=None, description="Latest end-of-day close, split-adjusted; null without bars"
     )
