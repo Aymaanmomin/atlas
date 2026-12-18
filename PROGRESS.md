@@ -24,13 +24,17 @@ M2: Prices, search, company page, chart. **Done on atlas-dev; prod setup (DEPLOY
   `/companies/{ticker}`, `/companies/{ticker}/prices`. Web: search combobox, company page with tabs,
   candlestick + volume chart (1M/6M/1Y/2Y). Workflows collect-prices (nightly) + collect-universe (weekly).
   **atlas-dev: 248,377 bars, 503 tickers, 2024-12-16 → 2026-12-15 (501 trading days, 21 closed days), 25 splits.**
+- **Design pass (2026-12-18)**: central theme tokens (dark default + light, WCAG AA; light accent/gain/loss
+  use the passing shades, option A), sun/moon toggle remembered in localStorage with no flash, theme-aware
+  chart. Search: uppercase display, rows with split-adjusted daily % change (API `last_date`, `last_close`,
+  `change_pct`), ties ranked by dollar volume, dated footer, empty/error states. Impeccable critique
+  (23/40 before) → fixed price headline, chart legend + volume pane, unified selection, axis labels,
+  mobile tabs. Spec: docs/DESIGN.md; screenshots in docs/screenshots/. Open items listed at the end of DESIGN.md.
 
 ## In progress / exact next steps
 1. Human: follow docs/DEPLOY.md section 4 (atlas-prod, GitHub secrets, run Collect universe, then Collect
    prices with Backfill, then DATABASE_URL on Vercel atlas-api and redeploy).
 2. M3 next.
-3. Next, before or alongside M3: design pass (themes, palette, search rows). Spec in docs/DESIGN_NOTES.md.
-   It needs a decision first on 3 light-theme colors that fail WCAG AA for text (see the notes).
 
 ## Known issues / blockers
 - Local dev: the API runs on **port 8010** (`uv run fastapi dev index.py --port 8010`), because port 8000 is used

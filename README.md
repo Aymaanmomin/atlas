@@ -3,7 +3,11 @@
 Financial intelligence for the **S&P 500**: SEC filings, insider trades, institutional holdings and federal
 contracts on one point-in-time timeline. A portfolio project built on a $0/month stack.
 
-> Status: **M0 — skeleton, CI and deploy.** See [PROGRESS.md](PROGRESS.md) and [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+> Status: **M2 done (prices, search, company page, chart) + design pass.** See [PROGRESS.md](PROGRESS.md) and [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+
+![Atlas company page (dark theme)](docs/screenshots/company-dark.png)
+
+Design system (tokens, light/dark themes, components): [docs/DESIGN.md](docs/DESIGN.md).
 
 **Live:** web: <https://atlas-sp500.vercel.app/> · API: <https://atlas-api-two-liart.vercel.app/api/v1/health> ([docs](https://atlas-api-two-liart.vercel.app/api/v1/docs))
 
@@ -113,7 +117,7 @@ apps/web/          Next.js frontend
 apps/api/          FastAPI backend (atlas_api package, index.py Vercel entrypoint, openapi.json)
 collectors/        scheduled data collectors + tests/fixtures
 .github/workflows/ CI (and, from M2, collect-*.yml schedules)
-docs/              PRD, build plan, decisions, deploy guide
+docs/              PRD, build plan, decisions, deploy guide, design system
 ```
 
 ## Deploying

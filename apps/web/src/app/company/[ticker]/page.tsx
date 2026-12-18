@@ -103,7 +103,7 @@ async function CompanyView({ params }: { params: Promise<{ ticker: string }> }) 
   );
 }
 
-const TAB_ACTIVE = "data-active:ring-1 data-active:ring-inset data-active:ring-brand/70"; // see SELECTED
+const TAB_ACTIVE = "data-active:ring-1 data-active:ring-inset data-active:ring-brand"; // see SELECTED
 
 function PriceHeadline({ date, close, changePct }: { date: string; close: number; changePct: number | null }) {
   const c = formatChange(changePct);
